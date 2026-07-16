@@ -1,0 +1,190 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  PATIENT
+  DOCTOR
+  HOSPITAL_ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum RecordType {
+  PRESCRIPTION
+  REPORT
+  BILL
+}
+
+model User {
+  id            String          @id @default(uuid())
+  email         String          @unique
+  role          UserRole
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // Profiles
+  patientProfile PatientProfile?
+  doctorProfile  DoctorProfile?
+  adminProfile   AdminProfile?
+  notifications  Notification[]
+}
+
+model PatientProfile {
+  id             String          @id @default(uuid())
+  userId         String          @unique
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String?
+  dob            DateTime?
+  gender         String?
+  bloodGroup     String?
+  medicalHistory String?         // Text field for static history
+
+  // Relations
+  appointments   Appointment[]
+  reviews        Review[]
+  medicalRecords MedicalRecord[]
+  favorites      Favorite[]
+}
+
+model HospitalProfile {
+  id                 String          @id @default(uuid())
+  adminId            String          @unique
+  admin              AdminProfile    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  name               String
+  logoUrl            String?
+  address            String
+  latitude           Float?
+  longitude          Float?
+  departments        String[]        // Array of department names
+  facilities         String[]        // Array of facility names
+  consultationTimings String?         // e.g. "Mon-Sat: 09:00 - 18:00"
+
+  // Relations
+  doctors            DoctorProfile[]
+  appointments       Appointment[]
+  reviews            Review[]
+  favorites          Favorite[]
+}
+
+model AdminProfile {
+  id        String           @id @default(uuid())
+  userId    String           @unique
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  hospital  HospitalProfile?
+}
+
+model DoctorProfile {
+  id             String          @id @default(uuid())
+  userId         String          @unique
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  qualification  String
+  experience     Int             // Years of experience
+  specialization String
+  consultationFee Float
+  languages      String[]        // Spoken languages
+  averageRating  Float           @default(0.0)
+
+  // Hospital Relation
+  hospitalId     String
+  hospital       HospitalProfile @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Relations
+  appointments   Appointment[]
+  availabilities DoctorAvailability[]
+  reviews        Review[]
+  favorites      Favorite[]
+}
+
+model DoctorAvailability {
+  id        String        @id @default(uuid())
+  doctorId  String
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek Int           // 0 (Sunday) to 6 (Saturday)
+  startTime String        // "HH:MM" format
+  endTime   String        // "HH:MM" format
+  isBlocked Boolean       @default(false)
+}
+
+model Appointment {
+  id             String            @id @default(uuid())
+  patientId      String
+  patient        PatientProfile    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId       String
+  doctor         DoctorProfile     @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  hospitalId     String
+  hospital       HospitalProfile   @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  dateTime       DateTime
+  slot           String            // e.g. "09:30"
+  status         AppointmentStatus @default(PENDING)
+  
+  // AI Triage & Assessment
+  triageScore    String?           // "LOW", "MEDIUM", "HIGH"
+  triageColor    String?           // "green", "yellow", "red"
+  triageReason   String?           // AI triage rationale
+  symptoms       String?           // Input symptoms
+
+  // Follow-up Info
+  isFollowUp     Boolean           @default(false)
+  parentAppointmentId String?
+
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model Review {
+  id         String          @id @default(uuid())
+  patientId  String
+  patient    PatientProfile  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId   String?
+  doctor     DoctorProfile?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  hospitalId String?
+  hospital   HospitalProfile? @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  rating     Int             // 1-5
+  comment    String?
+  createdAt  DateTime        @default(now())
+}
+
+model MedicalRecord {
+  id            String          @id @default(uuid())
+  patientId     String
+  patient       PatientProfile  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  recordType    RecordType
+  fileUrl       String?         // Supabase bucket link
+  fileName      String
+  digitizedText String?         // Output of OCR extraction
+  createdAt     DateTime        @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id         String           @id @default(uuid())
+  patientId  String
+  patient    PatientProfile   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  hospitalId String?
+  hospital   HospitalProfile? @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctorId   String?
+  doctor     DoctorProfile?   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+}

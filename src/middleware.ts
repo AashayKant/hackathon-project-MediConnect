@@ -1,0 +1,95 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({
+            request,
+          });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    }
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const url = request.nextUrl.clone();
+
+  // Protect /dashboard routes
+  if (url.pathname.startsWith('/dashboard')) {
+    if (!user) {
+      url.pathname = '/auth/login';
+      return NextResponse.redirect(url);
+    }
+
+    const role = user.user_metadata?.role;
+
+    // If logged in but no role selected, redirect to role selection
+    if (!role && url.pathname !== '/auth/register-role') {
+      url.pathname = '/auth/register-role';
+      return NextResponse.redirect(url);
+    }
+
+    // Direct /dashboard root to the respective sub-dashboard
+    if (url.pathname === '/dashboard') {
+      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      return NextResponse.redirect(url);
+    }
+
+    // Role-based path checks
+    if (url.pathname.startsWith('/dashboard/patient') && role !== 'PATIENT') {
+      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      return NextResponse.redirect(url);
+    }
+
+    if (url.pathname.startsWith('/dashboard/doctor') && role !== 'DOCTOR') {
+      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      return NextResponse.redirect(url);
+    }
+
+    if (url.pathname.startsWith('/dashboard/admin') && role !== 'HOSPITAL_ADMIN') {
+      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Redirect logged-in users away from auth pages
+  if (url.pathname.startsWith('/auth') && user && url.pathname !== '/auth/register-role') {
+    const role = user.user_metadata?.role;
+    if (role) {
+      url.pathname = `/dashboard/${role.toLowerCase()}`;
+    } else {
+      url.pathname = '/auth/register-role';
+    }
+    return NextResponse.redirect(url);
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    '/dashboard/:path*',
+    '/auth/:path*',
+  ],
+};
