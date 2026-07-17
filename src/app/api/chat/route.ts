@@ -1,5 +1,11 @@
 import { chatBotResponse } from '@/lib/ai';
+import { getErrorMessage } from '@/lib/errors';
 import { NextResponse } from 'next/server';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
 
 export async function POST(request: Request) {
   try {
@@ -11,7 +17,7 @@ export async function POST(request: Request) {
 
     // Map standard chat history format to Gemini format
     // e.g. { role: 'user' | 'assistant', content: string } -> { role: 'user' | 'model', parts: [{ text: string }] }
-    const geminiMessages = messages.map((msg: any) => ({
+    const geminiMessages = (messages as ChatMessage[]).map((msg) => ({
       role: (msg.role === 'assistant' ? 'model' : 'user') as 'user' | 'model',
       parts: [{ text: msg.content }],
     }));
@@ -19,8 +25,8 @@ export async function POST(request: Request) {
     const responseText = await chatBotResponse(geminiMessages);
 
     return NextResponse.json({ text: responseText });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in chat API route:', error);
-    return NextResponse.json({ error: error.message || 'Chatbot failed' }, { status: 500 });
+    return NextResponse.json({ error: getErrorMessage(error, 'Chatbot failed') }, { status: 500 });
   }
 }

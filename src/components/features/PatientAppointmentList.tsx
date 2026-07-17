@@ -1,13 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog } from '@/components/ui/dialog';
 import { submitReview } from '@/server/review';
-import { Clock, Star, ShieldCheck, Heart, User, Sparkles, Loader2 } from 'lucide-react';
+import { Clock, Star, Loader2 } from 'lucide-react';
 
 interface HospitalData {
   id: string;
@@ -81,22 +79,22 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
         appointments.map((appt) => (
           <div
             key={appt.id}
-            className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-xl border border-slate-100 dark:border-slate-850 bg-white dark:bg-slate-950 gap-4 transition-all hover:shadow-xs"
+            className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-lg border border-border bg-card text-card-foreground gap-4 transition-all hover:shadow-sm"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-slate-850 dark:text-slate-100">
+                <span className="font-bold text-sm text-foreground dark:text-white">
                   {appt.doctor.name}
                 </span>
-                <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full font-medium">
+                <span className="text-[10px] bg-primary-light text-primary px-2 py-0.5 rounded-full font-medium dark:bg-primary dark:text-white">
                   {appt.doctor.specialization}
                 </span>
               </div>
               <p className="text-[10px] text-muted-foreground">
                 {appt.doctor.hospital.name} • {appt.doctor.hospital.address}
               </p>
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-400 pt-1 font-semibold">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <div className="flex items-center gap-1.5 text-[10px] text-slate dark:text-mist pt-1 font-semibold">
+                <Clock className="h-3.5 w-3.5 text-mist" />
                 <span>
                   {new Date(appt.dateTime).toLocaleDateString()} @ {appt.slot}
                 </span>
@@ -106,10 +104,10 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
                   <span
                     className={`px-2 py-0.5 rounded-full ${
                       appt.triageColor === 'red'
-                        ? 'bg-red-100 text-red-650'
+                        ? 'bg-secondary-light text-danger'
                         : appt.triageColor === 'yellow'
-                        ? 'bg-yellow-100 text-yellow-750'
-                        : 'bg-green-100 text-green-650'
+                        ? 'bg-accent-light text-accent-foreground'
+                        : 'bg-success-light text-success'
                     }`}
                   >
                     AI Triage: {appt.triageScore}
@@ -122,12 +120,12 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
               <span
                 className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${
                   appt.status === 'CONFIRMED'
-                    ? 'bg-teal-105 dark:bg-teal-950/40 text-teal-650 dark:text-teal-400'
+                    ? 'bg-success-light text-success'
                     : appt.status === 'PENDING'
-                    ? 'bg-blue-105 dark:bg-blue-950/40 text-blue-650 dark:text-blue-400'
+                    ? 'bg-primary-light text-primary'
                     : appt.status === 'CANCELLED'
-                    ? 'bg-red-50 dark:bg-red-950/25 text-red-650 dark:text-red-400'
-                    : 'bg-slate-100 dark:bg-slate-805 text-slate-650 dark:text-slate-400'
+                    ? 'bg-secondary-light text-danger'
+                    : 'bg-cloud text-slate dark:bg-ink dark:text-mist'
                 }`}
               >
                 {appt.status}
@@ -138,9 +136,9 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
                   variant="outline"
                   size="sm"
                   onClick={() => setSelectedAppt(appt)}
-                  className="h-8 text-[10px] border-amber-200 text-amber-700 hover:bg-amber-50"
+                  className="h-8 text-[10px] border-accent text-accent-foreground hover:bg-accent-light"
                 >
-                  <Star className="h-3.5 w-3.5 mr-1 text-amber-500 fill-amber-500" />
+                  <Star className="h-3.5 w-3.5 mr-1 text-accent fill-accent" />
                   <span>Rate Visit</span>
                 </Button>
               )}
@@ -148,7 +146,7 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
           </div>
         ))
       ) : (
-        <div className="text-center py-8 text-xs text-muted-foreground bg-slate-50/50 dark:bg-slate-900/10 rounded-xl border border-dashed border-slate-200">
+        <div className="text-center py-8 text-xs text-muted-foreground bg-cloud dark:bg-ink rounded-lg border border-dashed border-border">
           <p>No appointments booked yet.</p>
         </div>
       )}
@@ -162,21 +160,21 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
       >
         {success ? (
           <div className="flex flex-col items-center justify-center py-4 text-center space-y-2">
-            <CheckCircleIcon className="h-10 w-10 text-teal-500" />
-            <h3 className="text-sm font-bold text-slate-805 dark:text-slate-100">Review Submitted</h3>
+            <CheckCircleIcon className="h-10 w-10 text-success" />
+            <h3 className="text-sm font-bold text-foreground dark:text-white">Review Submitted</h3>
             <p className="text-xs text-muted-foreground">Your feedback has been published.</p>
           </div>
         ) : (
           <form onSubmit={handleReviewSubmit} className="space-y-4">
             {error && (
-              <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs p-3 rounded-lg border border-red-100 dark:border-red-900/40">
+              <div className="bg-secondary-light text-danger text-xs p-3 rounded-lg border border-danger">
                 {error}
               </div>
             )}
 
             {/* Star Selector */}
             <div className="space-y-1.5 flex flex-col items-center py-2">
-              <Label className="text-slate-800 dark:text-slate-200 mb-1">Overall Rating</Label>
+              <Label className="mb-1">Overall Rating</Label>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((star) => {
                   const isActive = rating >= star;
@@ -185,10 +183,10 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
                       key={star}
                       type="button"
                       onClick={() => setRating(star)}
-                      className="text-slate-300 hover:scale-110 transition-transform cursor-pointer"
+                      className="text-mist hover:scale-110 transition-transform cursor-pointer"
                     >
                       <Star
-                        className={`h-8 w-8 ${isActive ? 'text-amber-450 fill-amber-450' : 'text-slate-300 dark:text-slate-700'}`}
+                        className={`h-8 w-8 ${isActive ? 'text-accent fill-accent' : 'text-mist'}`}
                       />
                     </button>
                   );
@@ -205,7 +203,7 @@ export default function PatientAppointmentList({ appointments }: PatientAppointm
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="What was your experience like? How was the service and wait time?"
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs focus:border-primary focus:outline-none resize-none font-sans"
+                className="flex w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none resize-none font-sans"
                 required
               />
             </div>

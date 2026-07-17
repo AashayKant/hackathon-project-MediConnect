@@ -1,6 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
 import { UserRole } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
@@ -49,9 +50,9 @@ export async function updateHospitalProfile(data: {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating hospital profile:', error);
-    return { error: error.message || 'Failed to update hospital profile' };
+    return { error: getErrorMessage(error, 'Failed to update hospital profile') };
   }
 }
 
@@ -111,9 +112,9 @@ export async function createDoctor(data: {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating doctor:', error);
-    return { error: error.message || 'Failed to register doctor' };
+    return { error: getErrorMessage(error, 'Failed to register doctor') };
   }
 }
 
@@ -139,8 +140,8 @@ export async function deleteDoctor(doctorId: string) {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deleting doctor:', error);
-    return { error: error.message || 'Failed to remove doctor' };
+    return { error: getErrorMessage(error, 'Failed to remove doctor') };
   }
 }

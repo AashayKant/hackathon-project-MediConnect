@@ -29,7 +29,7 @@ export default async function DoctorLayout({ children }: { children: React.React
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900/40">
+    <div className="min-h-screen bg-cloud dark:bg-primary-dark">
       <Sidebar role="DOCTOR" userName={doctorProfile.name} />
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <Header

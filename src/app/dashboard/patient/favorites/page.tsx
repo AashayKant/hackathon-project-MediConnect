@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, Building, Star, MapPin, Heart } from 'lucide-react';
+import { Stethoscope, Star, MapPin } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function FavoritesPage() {
@@ -33,7 +33,7 @@ export default async function FavoritesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Your Favorites</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Your Favorites</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Quick access to your preferred clinics and doctors.</p>
       </div>
 

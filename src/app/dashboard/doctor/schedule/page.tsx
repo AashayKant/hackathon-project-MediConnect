@@ -43,7 +43,7 @@ export default async function DoctorSchedulePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Appointments Schedule</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Appointments Schedule</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Manage and navigate your scheduled visits.</p>
       </div>
       <DoctorCalendar appointments={events} />

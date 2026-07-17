@@ -1,6 +1,8 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
+import { dashboardPathForRole } from '@/lib/routes';
 import { createClient } from '@/lib/supabase/server';
 import { UserRole } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
@@ -68,7 +70,7 @@ export async function signIn(formData: FormData) {
   const role = user?.user_metadata?.role;
 
   if (role) {
-    redirect(`/dashboard/${role.toLowerCase()}`);
+    redirect(dashboardPathForRole(role));
   } else {
     redirect('/auth/register-role');
   }
@@ -205,8 +207,8 @@ export async function setupProfile(data: {
 
     revalidatePath('/dashboard');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error setting up profile:', error);
-    return { error: error.message || 'An unexpected error occurred.' };
+    return { error: getErrorMessage(error, 'An unexpected error occurred.') };
   }
 }

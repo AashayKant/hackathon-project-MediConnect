@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { dashboardPathForRole } from '@/lib/routes';
 import { setupProfile } from '@/server/auth';
 import { UserRole } from '@prisma/client';
 import { User, Stethoscope, Building, Loader2 } from 'lucide-react';
@@ -79,13 +80,13 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
       setError(res.error);
       setLoading(false);
     } else {
-      router.push(`/dashboard/${selectedRole.toLowerCase()}`);
+      router.push(dashboardPathForRole(selectedRole));
       router.refresh();
     }
   };
 
   return (
-    <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md w-full max-w-lg shadow-xl">
+    <Card className="w-full max-w-lg shadow-xl">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-bold">Complete Your Profile</CardTitle>
         <CardDescription className="text-xs">
@@ -98,10 +99,10 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
           <button
             type="button"
             onClick={() => setSelectedRole(UserRole.PATIENT)}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-center transition-all cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-lg border text-center transition-all cursor-pointer ${
               selectedRole === UserRole.PATIENT
-                ? 'border-primary bg-primary/5 text-primary shadow-sm font-semibold'
-                : 'border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-600 dark:text-slate-400'
+                ? 'border-primary bg-primary-light text-primary shadow-sm font-semibold'
+                : 'border-border hover:bg-cloud text-slate'
             }`}
           >
             <User className="h-5 w-5 mb-1.5" />
@@ -111,10 +112,10 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
           <button
             type="button"
             onClick={() => setSelectedRole(UserRole.DOCTOR)}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-center transition-all cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-lg border text-center transition-all cursor-pointer ${
               selectedRole === UserRole.DOCTOR
-                ? 'border-primary bg-primary/5 text-primary shadow-sm font-semibold'
-                : 'border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-600 dark:text-slate-400'
+                ? 'border-primary bg-primary-light text-primary shadow-sm font-semibold'
+                : 'border-border hover:bg-cloud text-slate'
             }`}
           >
             <Stethoscope className="h-5 w-5 mb-1.5" />
@@ -124,10 +125,10 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
           <button
             type="button"
             onClick={() => setSelectedRole(UserRole.HOSPITAL_ADMIN)}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-center transition-all cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-lg border text-center transition-all cursor-pointer ${
               selectedRole === UserRole.HOSPITAL_ADMIN
-                ? 'border-primary bg-primary/5 text-primary shadow-sm font-semibold'
-                : 'border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-600 dark:text-slate-400'
+                ? 'border-primary bg-primary-light text-primary shadow-sm font-semibold'
+                : 'border-border hover:bg-cloud text-slate'
             }`}
           >
             <Building className="h-5 w-5 mb-1.5" />
@@ -136,7 +137,7 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs p-3 rounded-lg border border-red-100 dark:border-red-900/40 mb-4 font-medium">
+          <div className="bg-secondary-light text-danger text-xs p-3 rounded-lg border border-secondary mb-4 font-medium">
             {error}
           </div>
         )}
@@ -284,7 +285,7 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
                     ))}
                   </Select>
                 ) : (
-                  <div className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/20 p-3 rounded-lg border border-amber-200/50">
+                  <div className="text-xs text-accent-foreground bg-accent-light p-3 rounded-lg border border-accent">
                     No hospitals registered yet. An Admin must register their hospital first.
                   </div>
                 )}

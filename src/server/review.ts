@@ -1,6 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 
@@ -25,7 +26,7 @@ export async function submitReview(data: {
     if (!patient) throw new Error('Patient profile not found');
 
     // Create review
-    const review = await db.review.create({
+    await db.review.create({
       data: {
         patientId: patient.id,
         doctorId: data.doctorId || null,
@@ -57,8 +58,8 @@ export async function submitReview(data: {
     revalidatePath('/dashboard/admin');
 
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error submitting review:', error);
-    return { error: error.message || 'Failed to submit review' };
+    return { error: getErrorMessage(error, 'Failed to submit review') };
   }
 }

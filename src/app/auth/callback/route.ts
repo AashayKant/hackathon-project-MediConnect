@@ -10,6 +10,6 @@ export async function GET(request: Request) {
     await supabase.auth.exchangeCodeForSession(code);
   }
 
-  // Redirect to dashboard, which middleware will route to the correct profile/page
+  // Redirect to dashboard, which proxy will route to the correct profile/page.
   return NextResponse.redirect(new URL('/dashboard', request.url));
 }

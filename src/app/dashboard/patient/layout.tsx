@@ -28,7 +28,7 @@ export default async function PatientLayout({ children }: { children: React.Reac
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900/40">
+    <div className="min-h-screen bg-cloud dark:bg-primary-dark">
       <Sidebar role="PATIENT" userName={patientProfile.name} />
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <Header title={`Patient Center: ${patientProfile.name}`} notificationsCount={notificationsCount} />

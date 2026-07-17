@@ -1,6 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
 import { RecordType } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
@@ -20,14 +21,14 @@ interface ParsedPrescription {
 }
 
 export async function digitizePrescription(base64Data: string, mimeType: string) {
-  const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your-openai-api-key') {
-    console.warn('OPENAI_API_KEY is not configured. Returning high-fidelity mock OCR.');
+  if (!GEMINI_API_KEY || GEMINI_API_KEY === 'your-gemini-api-key') {
+    console.warn('GEMINI_API_KEY is not configured. Returning high-fidelity mock OCR.');
     return { success: true, data: getMockPrescriptionOcr() };
   }
 
-  const url = 'https://api.openai.com/v1/chat/completions';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
   const prompt = `You are a clinical pharmacist. Analyze this handwritten prescription image. 
 Perform OCR to extract medications, diagnosis, and instructions. 
@@ -48,59 +49,59 @@ Respond ONLY with a valid JSON object matching the following structure. Do NOT i
 }`;
 
   try {
-    // Ensure base64 raw data is correctly formatted with data URI scheme for OpenAI
     const rawBase64 = base64Data.includes('base64,') 
-      ? base64Data 
-      : `data:${mimeType || 'image/jpeg'};base64,${base64Data}`;
+      ? base64Data.split('base64,')[1] 
+      : base64Data;
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
+        contents: [
           {
-            role: 'user',
-            content: [
+            parts: [
               { type: 'text', text: prompt },
               {
-                type: 'image_url',
-                image_url: {
-                  url: rawBase64,
+                inlineData: {
+                  mimeType: mimeType || 'image/jpeg',
+                  data: rawBase64,
                 },
               },
             ],
           },
         ],
-        response_format: { type: 'json_object' },
+        generationConfig: {
+          responseMimeType: 'application/json',
+        },
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`OpenAI Vision API error: ${response.statusText}`);
+      throw new Error(`Gemini Vision API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    const textResponse = data.choices?.[0]?.message?.content;
+    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
     
-    if (!textResponse) throw new Error('Empty response from OpenAI Vision');
+    if (!textResponse) throw new Error('Empty response from AI Vision');
 
     const parsed = JSON.parse(textResponse.trim()) as ParsedPrescription;
     return { success: true, data: parsed };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in digitizePrescription:', error);
     return { success: true, data: getMockPrescriptionOcr() };
   }
 }
 
+type PrescriptionJson = ParsedPrescription | Record<string, unknown>;
+
 export async function saveDigitizedPrescription(data: {
   patientId: string;
   appointmentId?: string;
   fileName: string;
-  prescriptionJson: any;
+  prescriptionJson: PrescriptionJson;
 }) {
   try {
     const record = await db.medicalRecord.create({
@@ -129,9 +130,9 @@ export async function saveDigitizedPrescription(data: {
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true, recordId: record.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error saving digitized prescription:', error);
-    return { error: error.message || 'Failed to save prescription' };
+    return { error: getErrorMessage(error, 'Failed to save prescription') };
   }
 }
 
@@ -167,9 +168,9 @@ export async function uploadMedicalFile(data: {
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true, recordId: record.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error uploading medical file:', error);
-    return { error: error.message || 'Failed to save health file' };
+    return { error: getErrorMessage(error, 'Failed to save health file') };
   }
 }
 
@@ -181,9 +182,9 @@ export async function deleteMedicalRecord(recordId: string) {
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deleting record:', error);
-    return { error: error.message || 'Failed to remove file' };
+    return { error: getErrorMessage(error, 'Failed to remove file') };
   }
 }
 

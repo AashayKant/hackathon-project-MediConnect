@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,13 +10,11 @@ import { Dialog } from '@/components/ui/dialog';
 import { fetchAvailableSlots, createAppointment, toggleFavorite } from '@/server/appointment';
 import {
   Search,
-  Building,
   User,
   Star,
   MapPin,
   Clock,
   Heart,
-  CalendarDays,
   FileText,
   Loader2,
   CheckCircle,
@@ -50,10 +48,9 @@ interface PatientBookingSystemProps {
   favorites: { doctorId: string | null; hospitalId: string | null }[];
 }
 
-export default function PatientBookingSystem({ doctors, hospitals, favorites }: PatientBookingSystemProps) {
+export default function PatientBookingSystem({ doctors, favorites }: PatientBookingSystemProps) {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedSpecialty, setSelectedSpecialty] = React.useState('All');
-  const [maxFee, setMaxFee] = React.useState('');
   const [minRating, setMinRating] = React.useState('0');
 
   // Favorite tracking
@@ -89,14 +86,11 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
       const matchesSpecialty =
         selectedSpecialty === 'All' || doc.specialization === selectedSpecialty;
 
-      const matchesFee =
-        !maxFee || doc.consultationFee <= Number(maxFee);
-
       const matchesRating = doc.averageRating >= Number(minRating);
 
-      return matchesSearch && matchesSpecialty && matchesFee && matchesRating;
+      return matchesSearch && matchesSpecialty && matchesRating;
     });
-  }, [doctors, searchQuery, selectedSpecialty, maxFee, minRating]);
+  }, [doctors, searchQuery, selectedSpecialty, minRating]);
 
   // Load slots when date changes
   React.useEffect(() => {
@@ -155,12 +149,12 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
   return (
     <div className="space-y-6">
       {/* Search & Filter Card */}
-      <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+      <Card>
         <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="space-y-1 sm:col-span-2">
             <Label htmlFor="search">Search Doctors or Hospitals</Label>
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-mist" />
               <Input
                 id="search"
                 value={searchQuery}
@@ -207,16 +201,16 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
           filteredDoctors.map((doc) => {
             const isFav = favDocIds.includes(doc.id);
             return (
-              <Card key={doc.id} className="relative overflow-hidden flex flex-col h-full bg-white dark:bg-slate-950">
+              <Card key={doc.id} className="relative overflow-hidden flex flex-col h-full">
                 <CardContent className="p-5 flex flex-col h-full">
                   {/* Doctor Details Header */}
-                  <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-850 pb-3 mb-3">
+                  <div className="flex items-start justify-between border-b border-border pb-3 mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-light text-primary dark:bg-primary dark:text-white">
                         <User className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-slate-850 dark:text-slate-50">{doc.name}</h3>
+                        <h3 className="text-sm font-bold text-foreground dark:text-white">{doc.name}</h3>
                         <p className="text-[10px] text-primary font-bold uppercase tracking-wider">{doc.specialization}</p>
                       </div>
                     </div>
@@ -224,29 +218,29 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
                       variant="ghost"
                       size="icon"
                       onClick={() => handleFavoriteToggle(doc.id)}
-                      className={`h-8 w-8 rounded-full ${isFav ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}`}
+                      className={`h-8 w-8 rounded-full ${isFav ? 'text-secondary' : 'text-mist hover:text-secondary'}`}
                     >
                       <Heart className="h-4 w-4" fill={isFav ? 'currentColor' : 'none'} />
                     </Button>
                   </div>
 
                   {/* Body Specs */}
-                  <div className="space-y-2 text-xs text-slate-650 dark:text-slate-400 flex-1">
-                    <p className="font-semibold text-slate-750 dark:text-slate-350">{doc.qualification}</p>
+                  <div className="space-y-2 text-xs text-slate dark:text-mist flex-1">
+                    <p className="font-semibold text-foreground dark:text-white">{doc.qualification}</p>
                     <p>{doc.experience} years experience</p>
 
-                    <div className="flex items-center gap-1 text-[10px] bg-slate-50 dark:bg-slate-900 px-2 py-0.5 rounded-md w-fit">
-                      <MapPin className="h-3 w-3 text-slate-400" />
+                    <div className="flex items-center gap-1 text-[10px] bg-primary-light dark:bg-ink px-2 py-0.5 rounded-md w-fit">
+                      <MapPin className="h-3 w-3 text-mist" />
                       <span>{doc.hospital.name}</span>
                     </div>
 
-                    <div className="flex items-center gap-4 pt-1.5 border-t border-slate-100 dark:border-slate-850/50 mt-2">
+                    <div className="flex items-center gap-4 pt-1.5 border-t border-border mt-2">
                       <div className="flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        <span className="font-bold text-slate-800 dark:text-slate-100">{doc.averageRating.toFixed(1)}</span>
+                        <Star className="h-3.5 w-3.5 fill-accent text-accent" />
+                        <span className="font-bold text-foreground dark:text-white">{doc.averageRating.toFixed(1)}</span>
                       </div>
                       <div>
-                        <span>Fee: <strong className="text-slate-800 dark:text-slate-100">${doc.consultationFee}</strong></span>
+                        <span>Fee: <strong className="text-foreground dark:text-white">${doc.consultationFee}</strong></span>
                       </div>
                     </div>
                   </div>
@@ -257,7 +251,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
                       setBookingSuccess(false);
                       setError(null);
                     }}
-                    className="w-full mt-4 text-xs h-9 bg-primary"
+                    className="w-full mt-4 text-xs h-9"
                   >
                     Book Appointment
                   </Button>
@@ -281,11 +275,11 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
       >
         {bookingSuccess ? (
           <div className="flex flex-col items-center justify-center py-6 text-center space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success-light text-success">
               <CheckCircle className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">Appointment Registered</h3>
+              <h3 className="text-sm font-bold text-foreground dark:text-white">Appointment Registered</h3>
               <p className="text-xs text-muted-foreground mt-1">
                 You can review this in your Patient Dashboard timeline.
               </p>
@@ -297,7 +291,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
         ) : (
           <form onSubmit={handleBookAppointment} className="space-y-4">
             {error && (
-              <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs p-3 rounded-lg border border-red-100 dark:border-red-900/40">
+              <div className="bg-secondary-light text-danger text-xs p-3 rounded-lg border border-danger">
                 {error}
               </div>
             )}
@@ -319,7 +313,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
 
             {/* Slots list */}
             {bookingDate && (
-              <div className="space-y-2 border-t border-slate-100 dark:border-slate-850 pt-3">
+              <div className="space-y-2 border-t border-border pt-3">
                 <Label className="flex items-center gap-1">
                   <Clock className="h-4 w-4 text-primary" />
                   <span>Available Time Slots</span>
@@ -340,7 +334,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
                           className={`py-1.5 rounded-lg border text-center text-xs font-semibold transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-primary text-primary-foreground border-primary'
-                              : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-350'
+                              : 'border-border hover:bg-primary-light text-slate dark:text-mist dark:hover:bg-ink'
                           }`}
                         >
                           {slot}
@@ -349,7 +343,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-6 text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-250/20">
+                  <div className="text-center py-6 text-xs text-accent-foreground bg-accent-light rounded-lg border border-accent">
                     No available timings on this day. Please select another date.
                   </div>
                 )}
@@ -358,9 +352,9 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
 
             {/* Symptoms Input */}
             {selectedSlot && (
-              <div className="space-y-1.5 border-t border-slate-100 dark:border-slate-850 pt-3">
+              <div className="space-y-1.5 border-t border-border pt-3">
                 <Label htmlFor="book-symptoms" className="flex items-center gap-1">
-                  <FileText className="h-4 w-4 text-slate-400" />
+                  <FileText className="h-4 w-4 text-mist" />
                   <span>Describe Symptoms (Optional)</span>
                 </Label>
                 <Input

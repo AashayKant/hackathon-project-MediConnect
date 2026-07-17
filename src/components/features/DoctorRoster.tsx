@@ -87,7 +87,7 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Active Doctor Roster</h2>
+          <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Active Doctor Roster</h2>
           <p className="text-xs text-muted-foreground mt-0.5">List and manage clinical staff and consult schedules.</p>
         </div>
         <Button onClick={() => setIsOpen(true)} className="flex items-center gap-1">
@@ -102,13 +102,13 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
             <Card key={doc.id} className="relative overflow-hidden group">
               <CardContent className="p-5 flex flex-col h-full">
                 {/* Header Card */}
-                <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-850 pb-3 mb-3">
+                <div className="flex items-start justify-between gap-2 border-b border-border pb-3 mb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-light text-primary dark:bg-primary dark:text-white">
                       <User className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-850 dark:text-slate-50">{doc.name}</h3>
+                      <h3 className="text-sm font-bold text-foreground dark:text-white">{doc.name}</h3>
                       <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{doc.specialization}</p>
                     </div>
                   </div>
@@ -117,10 +117,10 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
                     size="icon"
                     onClick={() => handleDeleteDoctor(doc.id)}
                     disabled={deletingId === doc.id}
-                    className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-full"
+                    className="h-8 w-8 text-danger hover:bg-secondary-light rounded-full"
                   >
                     {deletingId === doc.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-rose-500" />
+                      <Loader2 className="h-4 w-4 animate-spin text-danger" />
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
@@ -128,26 +128,26 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
                 </div>
 
                 {/* Details list */}
-                <div className="space-y-2 flex-1 text-xs text-slate-600 dark:text-slate-400">
+                <div className="space-y-2 flex-1 text-xs text-slate dark:text-mist">
                   <div className="flex items-center gap-2">
-                    <Award className="h-3.5 w-3.5 text-slate-400" />
+                    <Award className="h-3.5 w-3.5 text-mist" />
                     <span>{doc.qualification} • <strong>{doc.experience} yrs exp</strong></span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Languages className="h-3.5 w-3.5 text-slate-400" />
+                    <Languages className="h-3.5 w-3.5 text-mist" />
                     <div className="flex flex-wrap gap-1">
                       {doc.languages.map((l) => (
-                        <span key={l} className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.2 rounded-md">
+                        <span key={l} className="text-[9px] bg-primary-light dark:bg-ink text-primary dark:text-mist px-1.5 py-0.2 rounded-md">
                           {l}
                         </span>
                       ))}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CircleDollarSign className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Fee: <strong className="text-slate-800 dark:text-slate-200">${doc.consultationFee}</strong></span>
+                    <CircleDollarSign className="h-3.5 w-3.5 text-mist" />
+                    <span>Fee: <strong className="text-foreground dark:text-white">${doc.consultationFee}</strong></span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-2 select-all">
+                  <div className="text-[10px] text-mist mt-2 select-all">
                     Email: <span className="font-mono">{doc.user.email}</span>
                   </div>
                 </div>
@@ -156,10 +156,10 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
           ))}
         </div>
       ) : (
-        <Card className="p-8 text-center bg-slate-50/50 border-dashed border-2 border-slate-250">
+        <Card className="p-8 text-center bg-card border-dashed border-2 border-border">
           <div className="flex flex-col items-center justify-center max-w-sm mx-auto">
-            <ShieldAlert className="h-8 w-8 text-slate-450 mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Roster is empty</h3>
+            <ShieldAlert className="h-8 w-8 text-mist mb-3" />
+            <h3 className="text-sm font-semibold text-foreground dark:text-white">Roster is empty</h3>
             <p className="text-xs text-muted-foreground mt-1">Register new doctors below to enable patients to book appointments at your facility.</p>
             <Button onClick={() => setIsOpen(true)} className="mt-4" size="sm">
               <Plus className="h-4 w-4 mr-1.5" />
@@ -172,7 +172,7 @@ export default function DoctorRoster({ doctors, departments }: DoctorRosterProps
       {/* Register Doctor Dialog */}
       <Dialog isOpen={isOpen} onClose={() => setIsOpen(false)} title="Register Roster Doctor" description="Create a login account and profile for a new clinical staff member.">
         {error && (
-          <div className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs p-3 rounded-lg border border-red-100 dark:border-red-900/40 mb-4 font-medium">
+          <div className="bg-secondary-light text-danger text-xs p-3 rounded-lg border border-danger mb-4 font-medium">
             {error}
           </div>
         )}
