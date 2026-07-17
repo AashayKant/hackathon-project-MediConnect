@@ -1,4 +1,4 @@
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 interface TriageResult {
   triageScore: 'LOW' | 'MEDIUM' | 'HIGH';
@@ -12,13 +12,13 @@ interface TriageResult {
 }
 
 export async function analyzeSymptoms(symptoms: string): Promise<TriageResult> {
-  if (!GEMINI_API_KEY || GEMINI_API_KEY === 'your-gemini-api-key') {
+  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your-openai-api-key') {
     // Fallback Mock for Hackathon demo if key is not configured yet
-    console.warn('GEMINI_API_KEY is not configured. Using high-fidelity mock fallback.');
+    console.warn('OPENAI_API_KEY is not configured. Using high-fidelity mock fallback.');
     return getMockTriage(symptoms);
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+  const url = 'https://api.openai.com/v1/chat/completions';
   
   const systemPrompt = `You are a medical AI assistant. Analyze the user's symptoms and classify the urgency into one of three triage levels:
 1. LOW: Mild symptoms, home care instructions, routine checkup. Color: green.
@@ -42,29 +42,26 @@ You MUST respond ONLY with a valid JSON object matching the following structure.
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: `${systemPrompt}\n\nUser symptoms: "${symptoms}"` }
-            ]
-          }
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: symptoms },
         ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-        }
+        response_format: { type: 'json_object' },
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.statusText}`);
+      throw new Error(`OpenAI API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const textResponse = data.choices?.[0]?.message?.content;
     
-    if (!textResponse) throw new Error('Empty response from AI');
+    if (!textResponse) throw new Error('Empty response from OpenAI');
 
     return JSON.parse(textResponse.trim()) as TriageResult;
   } catch (error) {
@@ -76,38 +73,46 @@ You MUST respond ONLY with a valid JSON object matching the following structure.
 export async function chatBotResponse(
   chatHistory: { role: 'user' | 'model'; parts: { text: string }[] }[]
 ): Promise<string> {
-  if (!GEMINI_API_KEY || GEMINI_API_KEY === 'your-gemini-api-key') {
+  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your-openai-api-key') {
     const lastUserMsg = chatHistory[chatHistory.length - 1]?.parts[0]?.text || '';
     return getMockChatResponse(lastUserMsg);
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+  const url = 'https://api.openai.com/v1/chat/completions';
   
   const systemInstruction = `You are MediConnect AI's friendly Virtual Healthcare Assistant. 
 Your goal is to answer hospital FAQs, help users find doctors/hospitals, guide them through booking, analyze symptoms, and explain their digital health locker. 
 Be concise, professional, empathetic, and always add a disclaimer for direct medical diagnostics.
 Keep your answers under 3-4 sentences. Include helpful steps on how to navigate our platform.`;
 
+  // Map Gemini format to OpenAI format
+  const mappedMessages = chatHistory.map((msg) => ({
+    role: msg.role === 'model' ? 'assistant' : 'user',
+    content: msg.parts[0]?.text || '',
+  }));
+
   try {
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        contents: chatHistory,
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        }
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemInstruction },
+          ...mappedMessages,
+        ],
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.statusText}`);
+      throw new Error(`OpenAI API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || 'I am sorry, I could not process that request.';
+    return data.choices?.[0]?.message?.content || 'I am sorry, I could not process that request.';
   } catch (error) {
     console.error('Error in chatbot:', error);
     const lastUserMsg = chatHistory[chatHistory.length - 1]?.parts[0]?.text || '';

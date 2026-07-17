@@ -20,14 +20,14 @@ interface ParsedPrescription {
 }
 
 export async function digitizePrescription(base64Data: string, mimeType: string) {
-  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-  if (!GEMINI_API_KEY || GEMINI_API_KEY === 'your-gemini-api-key') {
-    console.warn('GEMINI_API_KEY is not configured. Returning high-fidelity mock OCR.');
+  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your-openai-api-key') {
+    console.warn('OPENAI_API_KEY is not configured. Returning high-fidelity mock OCR.');
     return { success: true, data: getMockPrescriptionOcr() };
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+  const url = 'https://api.openai.com/v1/chat/completions';
 
   const prompt = `You are a clinical pharmacist. Analyze this handwritten prescription image. 
 Perform OCR to extract medications, diagnosis, and instructions. 
@@ -48,44 +48,45 @@ Respond ONLY with a valid JSON object matching the following structure. Do NOT i
 }`;
 
   try {
-    // Extract base64 raw data from data URI if present
+    // Ensure base64 raw data is correctly formatted with data URI scheme for OpenAI
     const rawBase64 = base64Data.includes('base64,') 
-      ? base64Data.split('base64,')[1] 
-      : base64Data;
+      ? base64Data 
+      : `data:${mimeType || 'image/jpeg'};base64,${base64Data}`;
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        contents: [
+        model: 'gpt-4o-mini',
+        messages: [
           {
-            parts: [
-              { text: prompt },
+            role: 'user',
+            content: [
+              { type: 'text', text: prompt },
               {
-                inlineData: {
-                  mimeType: mimeType || 'image/jpeg',
-                  data: rawBase64,
+                type: 'image_url',
+                image_url: {
+                  url: rawBase64,
                 },
               },
             ],
           },
         ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-        },
+        response_format: { type: 'json_object' },
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`Gemini Vision API error: ${response.statusText}`);
+      throw new Error(`OpenAI Vision API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const textResponse = data.choices?.[0]?.message?.content;
     
-    if (!textResponse) throw new Error('Empty response from AI Vision');
+    if (!textResponse) throw new Error('Empty response from OpenAI Vision');
 
     const parsed = JSON.parse(textResponse.trim()) as ParsedPrescription;
     return { success: true, data: parsed };
