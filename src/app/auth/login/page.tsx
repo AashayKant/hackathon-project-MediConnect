@@ -1,11 +1,6 @@
-'use server';
-
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { signIn } from '@/server/auth';
+import LoginForm from '@/components/auth/LoginForm';
 import { Shield, Sparkles, User, KeyRound, Building } from 'lucide-react';
 
 export default async function LoginPage() {
@@ -35,43 +30,9 @@ export default async function LoginPage() {
               Enter your email and password to log in.
             </CardDescription>
           </CardHeader>
-          <form action={signIn as any}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <div className="relative">
-                  <Input
-                    id="email"
-                    name="email"
-                    placeholder="name@example.com"
-                    type="email"
-                    required
-                    className="pl-3"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="text-xs text-primary hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full mt-2">
-                Sign In
-              </Button>
-            </CardContent>
-          </form>
+          <CardContent className="p-0">
+            <LoginForm />
+          </CardContent>
           <CardFooter className="flex flex-col gap-4 text-center">
             <p className="text-xs text-muted-foreground">
               Don&apos;t have an account?{' '}

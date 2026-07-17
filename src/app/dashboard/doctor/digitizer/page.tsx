@@ -11,16 +11,36 @@ export default async function DoctorDigitizerPage() {
 
   if (!user) redirect('/auth/login');
 
-  // Fetch all patients for selection list
-  const patients = await db.patientProfile.findMany({
-    select: {
-      id: true,
-      name: true,
+  const doctorProfile = await db.doctorProfile.findUnique({
+    where: { userId: user.id },
+  });
+
+  if (!doctorProfile) redirect('/auth/register-role');
+
+  // Doctors can issue prescriptions only for patients linked to their appointments.
+  const appointments = await db.appointment.findMany({
+    where: {
+      doctorId: doctorProfile.id,
+      status: { in: ['CONFIRMED', 'COMPLETED'] },
     },
     orderBy: {
-      name: 'asc',
+      patient: {
+        name: 'asc',
+      },
+    },
+    select: {
+      patient: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
     },
   });
+
+  const patients = Array.from(
+    new Map(appointments.map((appointment) => [appointment.patient.id, appointment.patient])).values()
+  );
 
   return (
     <div className="space-y-6">

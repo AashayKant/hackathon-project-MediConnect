@@ -1,9 +1,6 @@
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { signUp } from '@/server/auth';
+import SignupForm from '@/components/auth/SignupForm';
 import { Shield } from 'lucide-react';
 
 export default function SignupPage() {
@@ -33,33 +30,9 @@ export default function SignupPage() {
               Enter your email and choose a password to get started.
             </CardDescription>
           </CardHeader>
-          <form action={signUp as any}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  placeholder="name@example.com"
-                  type="email"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="At least 6 characters"
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full mt-2">
-                Create Account
-              </Button>
-            </CardContent>
-          </form>
+          <CardContent className="p-0">
+            <SignupForm />
+          </CardContent>
           <CardFooter className="flex flex-col gap-4 text-center">
             <p className="text-xs text-muted-foreground">
               Already have an account?{' '}

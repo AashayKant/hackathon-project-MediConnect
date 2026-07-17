@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Shield, Sparkles, Stethoscope, Building, FolderLock, Star, Heart, ArrowRight, User } from 'lucide-react';
+import { Shield, Sparkles, Stethoscope, Building, FolderLock, ArrowRight, User } from 'lucide-react';
 
 export default function Home() {
   return (

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { digitizePrescription, saveDigitizedPrescription } from '@/server/records';
-import { UploadCloud, CheckCircle2, FileImage, Plus, Trash2, ShieldAlert, Sparkles, Loader2 } from 'lucide-react';
+import { UploadCloud, CheckCircle2, FileImage, Plus, Trash2, Sparkles, Loader2 } from 'lucide-react';
 
 interface PatientOption {
   id: string;
@@ -31,7 +31,11 @@ export default function PrescriptionDigitizer({ patients }: PrescriptionDigitize
 
   // Selected patient from query param or dropdown
   const queryPatientId = searchParams.get('patientId') || '';
-  const [selectedPatientId, setSelectedPatientId] = React.useState(queryPatientId || (patients[0]?.id || ''));
+  const queryAppointmentId = searchParams.get('appointmentId') || '';
+  const initialPatientId = patients.some((patient) => patient.id === queryPatientId)
+    ? queryPatientId
+    : patients[0]?.id || '';
+  const [selectedPatientId, setSelectedPatientId] = React.useState(initialPatientId);
 
   const [image, setImage] = React.useState<string | null>(null);
   const [imageFile, setImageFile] = React.useState<File | null>(null);
@@ -46,11 +50,6 @@ export default function PrescriptionDigitizer({ patients }: PrescriptionDigitize
   const [instructions, setInstructions] = React.useState('');
   const [doctorNotes, setDoctorNotes] = React.useState('');
   const [medications, setMedications] = React.useState<Medication[]>([]);
-
-  // Synchronize state with query param changes
-  React.useEffect(() => {
-    if (queryPatientId) setSelectedPatientId(queryPatientId);
-  }, [queryPatientId]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -118,6 +117,7 @@ export default function PrescriptionDigitizer({ patients }: PrescriptionDigitize
 
     const res = await saveDigitizedPrescription({
       patientId: selectedPatientId,
+      appointmentId: selectedPatientId === queryPatientId ? queryAppointmentId || undefined : undefined,
       fileName: `Prescription_${new Date().toISOString().split('T')[0]}.json`,
       prescriptionJson: compiledPrescription,
     });

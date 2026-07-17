@@ -15,12 +15,14 @@ interface AnalyticsChartProps {
   data: { day: string; count: number }[];
 }
 
-export default function AnalyticsChart({ data }: AnalyticsChartProps) {
-  const [mounted, setMounted] = React.useState(false);
+const subscribe = () => () => {};
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+export default function AnalyticsChart({ data }: AnalyticsChartProps) {
+  const mounted = React.useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     return <div className="h-[300px] w-full flex items-center justify-center text-xs text-muted-foreground">Loading Analytics Chart...</div>;

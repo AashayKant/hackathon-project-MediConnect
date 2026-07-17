@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { dashboardPathForRole } from '@/lib/routes';
 import { setupProfile } from '@/server/auth';
 import { UserRole } from '@prisma/client';
 import { User, Stethoscope, Building, Loader2 } from 'lucide-react';
@@ -79,7 +80,7 @@ export default function RegisterRoleForm({ hospitals }: RegisterRoleFormProps) {
       setError(res.error);
       setLoading(false);
     } else {
-      router.push(`/dashboard/${selectedRole.toLowerCase()}`);
+      router.push(dashboardPathForRole(selectedRole));
       router.refresh();
     }
   };

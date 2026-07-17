@@ -1,13 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog } from '@/components/ui/dialog';
 import { submitReview } from '@/server/review';
-import { Clock, Star, ShieldCheck, Heart, User, Sparkles, Loader2 } from 'lucide-react';
+import { Clock, Star, Loader2 } from 'lucide-react';
 
 interface HospitalData {
   id: string;

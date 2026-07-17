@@ -16,7 +16,6 @@ import {
   Calendar,
   Clock,
   ScanLine,
-  BarChart3,
   LogOut,
   Sparkles,
   Menu,

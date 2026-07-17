@@ -1,7 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth/session';
 import { RecordType } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 
@@ -19,7 +19,41 @@ interface ParsedPrescription {
   doctorNotes: string;
 }
 
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
+
+async function getPatientProfile() {
+  const user = await getCurrentUser();
+
+  if (!user) throw new Error('Not authenticated');
+
+  const patient = await db.patientProfile.findUnique({
+    where: { userId: user.id },
+  });
+
+  if (!patient) throw new Error('Patient profile not found');
+
+  return patient;
+}
+
+async function getDoctorProfile() {
+  const user = await getCurrentUser();
+
+  if (!user) throw new Error('Not authenticated');
+
+  const doctor = await db.doctorProfile.findUnique({
+    where: { userId: user.id },
+  });
+
+  if (!doctor) throw new Error('Doctor profile not found');
+
+  return doctor;
+}
+
 export async function digitizePrescription(base64Data: string, mimeType: string) {
+  await getDoctorProfile();
+
   const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
   if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your-openai-api-key') {
@@ -90,7 +124,7 @@ Respond ONLY with a valid JSON object matching the following structure. Do NOT i
 
     const parsed = JSON.parse(textResponse.trim()) as ParsedPrescription;
     return { success: true, data: parsed };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error in digitizePrescription:', error);
     return { success: true, data: getMockPrescriptionOcr() };
   }
@@ -100,9 +134,34 @@ export async function saveDigitizedPrescription(data: {
   patientId: string;
   appointmentId?: string;
   fileName: string;
-  prescriptionJson: any;
+  prescriptionJson: ParsedPrescription;
 }) {
   try {
+    const doctor = await getDoctorProfile();
+
+    const appointment = data.appointmentId
+      ? await db.appointment.findFirst({
+          where: {
+            id: data.appointmentId,
+            doctorId: doctor.id,
+            patientId: data.patientId,
+            status: 'COMPLETED',
+          },
+          select: { id: true },
+        })
+      : await db.appointment.findFirst({
+          where: {
+            doctorId: doctor.id,
+            patientId: data.patientId,
+            status: { in: ['CONFIRMED', 'COMPLETED'] },
+          },
+          select: { id: true },
+        });
+
+    if (!appointment) {
+      throw new Error('Patient is not linked to a completed or confirmed appointment with this doctor');
+    }
+
     const record = await db.medicalRecord.create({
       data: {
         patientId: data.patientId,
@@ -129,9 +188,9 @@ export async function saveDigitizedPrescription(data: {
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true, recordId: record.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error saving digitized prescription:', error);
-    return { error: error.message || 'Failed to save prescription' };
+    return { error: getErrorMessage(error, 'Failed to save prescription') };
   }
 }
 
@@ -142,18 +201,7 @@ export async function uploadMedicalFile(data: {
   digitizedText?: string;
 }) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) throw new Error('Not authenticated');
-
-    const patient = await db.patientProfile.findUnique({
-      where: { userId: user.id },
-    });
-
-    if (!patient) throw new Error('Patient profile not found');
+    const patient = await getPatientProfile();
 
     const record = await db.medicalRecord.create({
       data: {
@@ -167,23 +215,34 @@ export async function uploadMedicalFile(data: {
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true, recordId: record.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error uploading medical file:', error);
-    return { error: error.message || 'Failed to save health file' };
+    return { error: getErrorMessage(error, 'Failed to save health file') };
   }
 }
 
 export async function deleteMedicalRecord(recordId: string) {
   try {
+    const patient = await getPatientProfile();
+
+    const record = await db.medicalRecord.findUnique({
+      where: { id: recordId },
+      select: { patientId: true },
+    });
+
+    if (!record || record.patientId !== patient.id) {
+      throw new Error('Medical record not found in your locker');
+    }
+
     await db.medicalRecord.delete({
       where: { id: recordId },
     });
 
     revalidatePath('/dashboard/patient/locker');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deleting record:', error);
-    return { error: error.message || 'Failed to remove file' };
+    return { error: getErrorMessage(error, 'Failed to remove file') };
   }
 }
 

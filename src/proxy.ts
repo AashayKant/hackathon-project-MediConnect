@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
+import { dashboardPathForRole } from '@/lib/routes';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -52,23 +53,23 @@ export async function middleware(request: NextRequest) {
 
     // Direct /dashboard root to the respective sub-dashboard
     if (url.pathname === '/dashboard') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     // Role-based path checks
     if (url.pathname.startsWith('/dashboard/patient') && role !== 'PATIENT') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     if (url.pathname.startsWith('/dashboard/doctor') && role !== 'DOCTOR') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     if (url.pathname.startsWith('/dashboard/admin') && role !== 'HOSPITAL_ADMIN') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
   }
@@ -77,7 +78,7 @@ export async function middleware(request: NextRequest) {
   if (url.pathname.startsWith('/auth') && user && url.pathname !== '/auth/register-role') {
     const role = user.user_metadata?.role;
     if (role) {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
     } else {
       url.pathname = '/auth/register-role';
     }

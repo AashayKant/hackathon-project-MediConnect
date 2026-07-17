@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, Calendar, Heart, FolderLock, Plus, FileText, CheckCircle2, ShieldAlert, User } from 'lucide-react';
+import { Calendar, Heart, FolderLock, Plus, FileText, User } from 'lucide-react';
 import Link from 'next/link';
 import PatientAppointmentList from '@/components/features/PatientAppointmentList';
 
@@ -48,7 +48,7 @@ export default async function PatientDashboardPage() {
         include: { hospital: true },
       },
     },
-  }) as any[]; // Cast for prop compatibility
+  });
 
   // 3. Fetch Recent Medical Records
   const recentRecords = await db.medicalRecord.findMany({
@@ -177,25 +177,5 @@ export default async function PatientDashboardPage() {
         </Card>
       </div>
     </div>
-  );
-}
-
-function ClockIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
   );
 }

@@ -35,10 +35,6 @@ export default async function AdminDashboardPage() {
     where: { hospitalId },
   });
 
-  const completedCount = await db.appointment.count({
-    where: { hospitalId, status: 'COMPLETED' },
-  });
-
   // Calculate Average Doctor Rating for this hospital
   const ratingAggregate = await db.review.aggregate({
     where: { hospitalId },

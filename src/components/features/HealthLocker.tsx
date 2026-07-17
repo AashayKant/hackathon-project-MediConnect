@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { uploadMedicalFile, deleteMedicalRecord } from '@/server/records';
-import { FileText, Upload, Trash2, Calendar, HardDrive, Pill, Check, Loader2 } from 'lucide-react';
+import { FileText, Upload, Trash2, Calendar, HardDrive, Pill, Loader2 } from 'lucide-react';
 import { RecordType } from '@prisma/client';
 
 interface MedicalRecordData {
@@ -21,6 +21,18 @@ interface MedicalRecordData {
 
 interface HealthLockerProps {
   records: MedicalRecordData[];
+}
+
+interface DigitizedPrescription {
+  medications?: {
+    name?: string;
+    dosage?: string;
+    frequency?: string;
+    duration?: string;
+  }[];
+  diagnosis?: string;
+  instructions?: string;
+  doctorNotes?: string;
 }
 
 export default function HealthLocker({ records }: HealthLockerProps) {
@@ -80,7 +92,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
   // Helper to parse digitized JSON text from Doctor OCR
   const renderDigitizedPrescription = (jsonStr: string) => {
     try {
-      const data = JSON.parse(jsonStr);
+      const data = JSON.parse(jsonStr) as DigitizedPrescription;
       return (
         <div className="mt-3 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="grid grid-cols-2 gap-2 border-b border-slate-200/50 dark:border-slate-800 pb-2">
@@ -96,7 +108,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
           <div>
             <span className="text-[10px] text-slate-450 uppercase font-bold block mb-1">Medications</span>
             <div className="space-y-1.5">
-              {data.medications?.map((med: any, idx: number) => (
+              {data.medications?.map((med, idx) => (
                 <div key={idx} className="flex justify-between items-center bg-white dark:bg-slate-950 p-2 rounded-md border border-slate-100 dark:border-slate-850/50">
                   <div className="flex items-center gap-1.5">
                     <Pill className="h-3.5 w-3.5 text-primary shrink-0" />

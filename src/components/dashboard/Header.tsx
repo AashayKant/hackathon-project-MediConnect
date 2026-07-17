@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Bell, Search, Sun, Moon } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface HeaderProps {
@@ -9,18 +9,19 @@ interface HeaderProps {
   notificationsCount?: number;
 }
 
-export default function Header({ title, notificationsCount = 0 }: HeaderProps) {
-  const [dateStr, setDateStr] = React.useState('');
+const subscribe = () => () => {};
 
-  React.useEffect(() => {
-    const options: Intl.DateTimeFormatOptions = {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    };
-    setDateStr(new Date().toLocaleDateString('en-US', options));
-  }, []);
+function getFormattedDate() {
+  return new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+export default function Header({ title, notificationsCount = 0 }: HeaderProps) {
+  const dateStr = React.useSyncExternalStore(subscribe, getFormattedDate, () => '');
 
   return (
     <header className="flex h-16 w-full items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-950/50 backdrop-blur-md px-6 lg:px-8">

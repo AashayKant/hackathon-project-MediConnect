@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSearchParams } from 'next/navigation';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,13 +11,11 @@ import { Dialog } from '@/components/ui/dialog';
 import { fetchAvailableSlots, createAppointment, toggleFavorite } from '@/server/appointment';
 import {
   Search,
-  Building,
   User,
   Star,
   MapPin,
   Clock,
   Heart,
-  CalendarDays,
   FileText,
   Loader2,
   CheckCircle,
@@ -50,9 +49,11 @@ interface PatientBookingSystemProps {
   favorites: { doctorId: string | null; hospitalId: string | null }[];
 }
 
-export default function PatientBookingSystem({ doctors, hospitals, favorites }: PatientBookingSystemProps) {
+export default function PatientBookingSystem({ doctors, favorites }: PatientBookingSystemProps) {
+  const searchParams = useSearchParams();
+  const requestedSpecialty = searchParams.get('specialization') || 'All';
   const [searchQuery, setSearchQuery] = React.useState('');
-  const [selectedSpecialty, setSelectedSpecialty] = React.useState('All');
+  const [selectedSpecialty, setSelectedSpecialty] = React.useState(requestedSpecialty);
   const [maxFee, setMaxFee] = React.useState('');
   const [minRating, setMinRating] = React.useState('0');
 
@@ -79,6 +80,8 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
     return ['All', ...Array.from(specs)];
   }, [doctors]);
 
+  const activeSpecialty = specializations.includes(selectedSpecialty) ? selectedSpecialty : 'All';
+
   const filteredDoctors = React.useMemo(() => {
     return doctors.filter((doc) => {
       const matchesSearch =
@@ -87,7 +90,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
         doc.specialization.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesSpecialty =
-        selectedSpecialty === 'All' || doc.specialization === selectedSpecialty;
+        activeSpecialty === 'All' || doc.specialization === activeSpecialty;
 
       const matchesFee =
         !maxFee || doc.consultationFee <= Number(maxFee);
@@ -96,7 +99,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
 
       return matchesSearch && matchesSpecialty && matchesFee && matchesRating;
     });
-  }, [doctors, searchQuery, selectedSpecialty, maxFee, minRating]);
+  }, [doctors, searchQuery, activeSpecialty, maxFee, minRating]);
 
   // Load slots when date changes
   React.useEffect(() => {
@@ -175,7 +178,7 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
             <Label htmlFor="specialty">Specialty</Label>
             <Select
               id="specialty"
-              value={selectedSpecialty}
+              value={activeSpecialty}
               onChange={(e) => setSelectedSpecialty(e.target.value)}
             >
               {specializations.map((spec) => (
@@ -184,6 +187,18 @@ export default function PatientBookingSystem({ doctors, hospitals, favorites }: 
                 </option>
               ))}
             </Select>
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="maxFee">Max Fee</Label>
+            <Input
+              id="maxFee"
+              type="number"
+              min="0"
+              value={maxFee}
+              onChange={(e) => setMaxFee(e.target.value)}
+              placeholder="Any fee"
+            />
           </div>
 
           <div className="space-y-1">

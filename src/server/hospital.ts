@@ -1,16 +1,17 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth/session';
 import { UserRole } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
+
 // Helper to get active admin's hospital profile
 async function getAdminHospital() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) throw new Error('Not authenticated');
 
@@ -49,9 +50,9 @@ export async function updateHospitalProfile(data: {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating hospital profile:', error);
-    return { error: error.message || 'Failed to update hospital profile' };
+    return { error: getErrorMessage(error, 'Failed to update hospital profile') };
   }
 }
 
@@ -80,8 +81,18 @@ export async function createDoctor(data: {
     });
 
     // 2. Create Doctor Profile
-    const doctorProfile = await db.doctorProfile.create({
-      data: {
+    const doctorProfile = await db.doctorProfile.upsert({
+      where: { userId: user.id },
+      update: {
+        name: data.name,
+        qualification: data.qualification,
+        experience: Number(data.experience),
+        specialization: data.specialization,
+        consultationFee: Number(data.consultationFee),
+        languages: data.languages,
+        hospitalId: hospital.id,
+      },
+      create: {
         userId: user.id,
         name: data.name,
         qualification: data.qualification,
@@ -102,6 +113,7 @@ export async function createDoctor(data: {
       );
     }
 
+    await db.doctorAvailability.deleteMany({ where: { doctorId: doctorProfile.id } });
     await db.doctorAvailability.createMany({
       data: defaultAvailabilities.map((avail) => ({
         ...avail,
@@ -111,14 +123,16 @@ export async function createDoctor(data: {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating doctor:', error);
-    return { error: error.message || 'Failed to register doctor' };
+    return { error: getErrorMessage(error, 'Failed to register doctor') };
   }
 }
 
 export async function deleteDoctor(doctorId: string) {
   try {
+    const hospital = await getAdminHospital();
+
     // Delete doctor profile (which will cascade delete their availabilities & cascade restrict/onDelete cascade user)
     // We keep the User record for simplicity or delete it. Since we set onDelete: Cascade in Prisma, deleting doctorProfile is clean.
     const doctor = await db.doctorProfile.findUnique({
@@ -126,7 +140,9 @@ export async function deleteDoctor(doctorId: string) {
       include: { user: true },
     });
 
-    if (!doctor) throw new Error('Doctor not found');
+    if (!doctor || doctor.hospitalId !== hospital.id) {
+      throw new Error('Doctor not found for this hospital');
+    }
 
     await db.doctorProfile.delete({
       where: { id: doctorId },
@@ -139,8 +155,8 @@ export async function deleteDoctor(doctorId: string) {
 
     revalidatePath('/dashboard/admin');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deleting doctor:', error);
-    return { error: error.message || 'Failed to remove doctor' };
+    return { error: getErrorMessage(error, 'Failed to remove doctor') };
   }
 }

@@ -1,15 +1,16 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
 
 // Helper to get active doctor's profile
 async function getDoctorProfile() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) throw new Error('Not authenticated');
 
@@ -45,9 +46,9 @@ export async function updateDoctorProfile(data: {
 
     revalidatePath('/dashboard/doctor');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating doctor profile:', error);
-    return { error: error.message || 'Failed to update profile' };
+    return { error: getErrorMessage(error, 'Failed to update profile') };
   }
 }
 
@@ -72,14 +73,25 @@ export async function updateAvailability(
 
     revalidatePath('/dashboard/doctor/availability');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating availability:', error);
-    return { error: error.message || 'Failed to update availability schedule' };
+    return { error: getErrorMessage(error, 'Failed to update availability schedule') };
   }
 }
 
 export async function updateAppointmentStatus(appointmentId: string, status: 'CONFIRMED' | 'CANCELLED' | 'COMPLETED') {
   try {
+    const doctor = await getDoctorProfile();
+
+    const appointment = await db.appointment.findUnique({
+      where: { id: appointmentId },
+      select: { doctorId: true },
+    });
+
+    if (!appointment || appointment.doctorId !== doctor.id) {
+      throw new Error('Appointment not found for this doctor');
+    }
+
     await db.appointment.update({
       where: { id: appointmentId },
       data: { status },
@@ -88,8 +100,8 @@ export async function updateAppointmentStatus(appointmentId: string, status: 'CO
     revalidatePath('/dashboard/doctor');
     revalidatePath('/dashboard/patient');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating appointment status:', error);
-    return { error: error.message || 'Failed to update appointment status' };
+    return { error: getErrorMessage(error, 'Failed to update appointment status') };
   }
 }

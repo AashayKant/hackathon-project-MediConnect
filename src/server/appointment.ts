@@ -1,16 +1,17 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { createClient } from '@/lib/supabase/server';
-import { AppointmentStatus } from '@prisma/client';
+import { getCurrentUser } from '@/lib/auth/session';
+import { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
 
 // Helper to get active patient's profile
 async function getPatientProfile() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) throw new Error('Not authenticated');
 
@@ -35,6 +36,15 @@ export async function createAppointment(data: {
 }) {
   try {
     const patient = await getPatientProfile();
+
+    const doctor = await db.doctorProfile.findUnique({
+      where: { id: data.doctorId },
+      select: { hospitalId: true },
+    });
+
+    if (!doctor || doctor.hospitalId !== data.hospitalId) {
+      throw new Error('Selected doctor does not belong to this hospital');
+    }
 
     // Check if slot is already booked for this doctor on this day
     const bookingDate = new Date(data.date);
@@ -96,9 +106,9 @@ export async function createAppointment(data: {
     revalidatePath('/dashboard/patient');
     revalidatePath('/dashboard/doctor');
     return { success: true, appointmentId: appointment.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating appointment:', error);
-    return { error: error.message || 'Failed to book appointment' };
+    return { error: getErrorMessage(error, 'Failed to book appointment') };
   }
 }
 
@@ -178,9 +188,9 @@ export async function fetchAvailableSlots(doctorId: string, dateString: string) 
     const freeSlots = allSlots.filter((slot) => !bookedSlots.includes(slot));
 
     return { slots: freeSlots };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching available slots:', error);
-    return { error: error.message || 'Failed to retrieve availability slots', slots: [] };
+    return { error: getErrorMessage(error, 'Failed to retrieve availability slots'), slots: [] };
   }
 }
 
@@ -192,7 +202,7 @@ export async function toggleFavorite(doctorId?: string, hospitalId?: string) {
       throw new Error('Either doctorId or hospitalId must be provided');
     }
 
-    const whereClause: any = { patientId: patient.id };
+    const whereClause: Prisma.FavoriteWhereInput = { patientId: patient.id };
     if (doctorId) whereClause.doctorId = doctorId;
     if (hospitalId) whereClause.hospitalId = hospitalId;
 
@@ -217,8 +227,8 @@ export async function toggleFavorite(doctorId?: string, hospitalId?: string) {
       revalidatePath('/dashboard/patient/favorites');
       return { success: true, favorited: true };
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error toggling favorite:', error);
-    return { error: error.message || 'Failed to modify favorites' };
+    return { error: getErrorMessage(error, 'Failed to modify favorites') };
   }
 }

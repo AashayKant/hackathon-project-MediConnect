@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { updateAppointmentStatus } from '@/server/doctor';
-import { User, Clock, AlertTriangle, Check, X, FileText, CheckCircle2, Heart } from 'lucide-react';
+import { User, Clock, AlertTriangle, Check, X, FileText, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 
 interface PatientData {
