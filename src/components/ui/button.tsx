@@ -13,11 +13,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
           {
-            'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm': variant === 'default',
+            'bg-primary text-primary-foreground hover:bg-primary-dark shadow-sm': variant === 'default',
             'bg-destructive text-destructive-foreground hover:bg-destructive/90': variant === 'destructive',
-            'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground': variant === 'outline',
+            'border border-input bg-card text-foreground hover:bg-primary-light hover:text-primary': variant === 'outline',
             'bg-secondary text-secondary-foreground hover:bg-secondary/90': variant === 'secondary',
-            'hover:bg-accent hover:text-accent-foreground': variant === 'ghost',
+            'text-foreground hover:bg-primary-light hover:text-primary': variant === 'ghost',
             'text-primary underline-offset-4 hover:underline': variant === 'link',
           },
           {

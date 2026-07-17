@@ -23,7 +23,7 @@ export default async function AdminProfilePage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Hospital Organization Configuration</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white">Hospital Organization Configuration</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Maintain the operating parameters of your medical center.</p>
       </div>
       <AdminProfileForm hospital={adminProfile.hospital} />

@@ -35,10 +35,6 @@ export default async function AdminDashboardPage() {
     where: { hospitalId },
   });
 
-  const completedCount = await db.appointment.count({
-    where: { hospitalId, status: 'COMPLETED' },
-  });
-
   // Calculate Average Doctor Rating for this hospital
   const ratingAggregate = await db.review.aggregate({
     where: { hospitalId },
@@ -92,17 +88,17 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 p-6 rounded-xl border border-slate-200/50 dark:border-slate-800/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-primary-dark p-6 rounded-lg border border-primary flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-md">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Welcome, {adminProfile.name}!</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Here is the active operational status of {adminProfile.hospital.name}.</p>
+          <h2 className="text-xl font-bold text-white">Welcome, {adminProfile.name}!</h2>
+          <p className="text-xs text-mist mt-0.5">Here is the active operational status of {adminProfile.hospital.name}.</p>
         </div>
         <div className="flex gap-2">
           <Link href="/dashboard/admin/doctors">
-            <Button size="sm">Manage Doctors</Button>
+            <Button size="sm" className="bg-accent text-accent-foreground hover:bg-warning">Manage Doctors</Button>
           </Link>
           <Link href="/dashboard/admin/profile">
-            <Button variant="outline" size="sm">Edit Profile</Button>
+            <Button variant="outline" size="sm" className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-primary-dark">Edit Profile</Button>
           </Link>
         </div>
       </div>
@@ -111,48 +107,48 @@ export default async function AdminDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-light text-primary">
               <Stethoscope className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Roster Doctors</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{doctorsCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{doctorsCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-info/10 text-info">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Total Bookings</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{appointmentsCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{appointmentsCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-light text-accent">
               <Star className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Average Rating</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{averageRating} / 5</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{averageRating} / 5</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary-light text-secondary">
               <Building2 className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Departments</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{adminProfile.hospital.departments.length}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{adminProfile.hospital.departments.length}</h3>
             </div>
           </div>
         </Card>

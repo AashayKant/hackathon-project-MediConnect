@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Stethoscope, Calendar, Heart, FolderLock, Plus, FileText, CheckCircle2, ShieldAlert, User } from 'lucide-react';
+import { Calendar, Heart, FolderLock, Plus, FileText, User } from 'lucide-react';
 import Link from 'next/link';
 import PatientAppointmentList from '@/components/features/PatientAppointmentList';
 
@@ -48,7 +48,7 @@ export default async function PatientDashboardPage() {
         include: { hospital: true },
       },
     },
-  }) as any[]; // Cast for prop compatibility
+  });
 
   // 3. Fetch Recent Medical Records
   const recentRecords = await db.medicalRecord.findMany({
@@ -60,10 +60,10 @@ export default async function PatientDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 p-6 rounded-xl border border-slate-200/50 dark:border-slate-800/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-primary-dark p-6 rounded-lg border border-primary flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-md">
         <div>
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Welcome back, {patientProfile.name}!</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Explore hospitals, book appointments, or consult the AI Symptom Analyzer.</p>
+          <h2 className="text-xl font-bold text-white">Welcome back, {patientProfile.name}!</h2>
+          <p className="text-xs text-mist mt-0.5">Explore hospitals, book appointments, or consult the AI Symptom Analyzer.</p>
         </div>
         <div className="flex gap-2">
           <Link href="/dashboard/patient/book">
@@ -73,7 +73,7 @@ export default async function PatientDashboardPage() {
             </Button>
           </Link>
           <Link href="/dashboard/patient/triage">
-            <Button variant="outline" size="sm">AI Symptom Check</Button>
+            <Button variant="outline" size="sm" className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-primary-dark">AI Symptom Check</Button>
           </Link>
         </div>
       </div>
@@ -82,48 +82,48 @@ export default async function PatientDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-light text-primary">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Upcoming Visits</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{upcomingCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{upcomingCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-info/10 text-info">
               <FolderLock className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Health Locker Files</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{reportsCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{reportsCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-light text-accent">
               <Heart className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Saved Favorites</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{favoritesCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{favoritesCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary-light text-secondary">
               <User className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Blood Group</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{patientProfile.bloodGroup || 'N/A'}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{patientProfile.bloodGroup || 'N/A'}</h3>
             </div>
           </div>
         </Card>
@@ -162,7 +162,7 @@ export default async function PatientDashboardPage() {
                     <FileText className="h-4 w-4 text-primary" />
                     <div>
                       <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate block max-w-[120px]">{rec.fileName}</span>
-                      <span className="text-[9px] text-muted-foreground leading-none">{rec.recordType} • {new Date(rec.createdAt).toLocaleDateString()}</span>
+                      <span className="text-[9px] text-muted-foreground leading-none">{rec.recordType} - {new Date(rec.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
                   <span className="text-[10px] text-primary font-semibold hover:underline">View</span>
@@ -177,25 +177,5 @@ export default async function PatientDashboardPage() {
         </Card>
       </div>
     </div>
-  );
-}
-
-function ClockIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
   );
 }

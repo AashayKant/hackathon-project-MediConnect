@@ -16,16 +16,6 @@ interface AnalyticsChartProps {
 }
 
 export default function AnalyticsChart({ data }: AnalyticsChartProps) {
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div className="h-[300px] w-full flex items-center justify-center text-xs text-muted-foreground">Loading Analytics Chart...</div>;
-  }
-
   return (
     <div className="h-[300px] w-full mt-4">
       <ResponsiveContainer width="100%" height="100%">
@@ -44,17 +34,17 @@ export default function AnalyticsChart({ data }: AnalyticsChartProps) {
               <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-slate-200 dark:stroke-slate-800" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="day"
             tickLine={false}
             axisLine={false}
-            className="text-[10px] fill-slate-500 font-medium"
+            className="text-[10px] fill-slate font-medium"
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            className="text-[10px] fill-slate-500 font-medium"
+            className="text-[10px] fill-slate font-medium"
             allowDecimals={false}
           />
           <Tooltip

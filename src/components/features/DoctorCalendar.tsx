@@ -33,11 +33,11 @@ export default function DoctorCalendar({ appointments }: DoctorCalendarProps) {
       const dateStr = new Date(appt.dateTime).toISOString().split('T')[0];
       const startIso = `${dateStr}T${appt.slot}:00`;
 
-      // Determine color based on status
-      let color = '#3b82f6'; // Blue for pending
-      if (appt.status === 'CONFIRMED') color = '#0d9488'; // Teal
-      if (appt.status === 'COMPLETED') color = '#64748b'; // Slate
-      if (appt.status === 'CANCELLED') color = '#ef4444'; // Red
+      // FullCalendar needs concrete CSS values, so use palette variables here.
+      let color = 'var(--color-warning)';
+      if (appt.status === 'CONFIRMED') color = 'var(--color-info)';
+      if (appt.status === 'COMPLETED') color = 'var(--color-success)';
+      if (appt.status === 'CANCELLED') color = 'var(--color-danger)';
 
       return {
         id: appt.id,
@@ -54,7 +54,7 @@ export default function DoctorCalendar({ appointments }: DoctorCalendarProps) {
   }, [appointments]);
 
   return (
-    <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <Card>
       <CardHeader>
         <CardTitle className="text-md">Clinical Appointment Calendar</CardTitle>
         <CardDescription className="text-xs">
@@ -63,7 +63,7 @@ export default function DoctorCalendar({ appointments }: DoctorCalendarProps) {
       </CardHeader>
       <CardContent className="p-4">
         {/* FullCalendar wrapper */}
-        <div className="calendar-container text-xs text-slate-800 dark:text-slate-200">
+        <div className="calendar-container text-xs text-foreground">
           <FullCalendarComponent
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
@@ -85,21 +85,21 @@ export default function DoctorCalendar({ appointments }: DoctorCalendarProps) {
         </div>
         
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 mt-4 border-t border-slate-100 dark:border-slate-850 pt-3 text-[10px] text-muted-foreground font-semibold">
+        <div className="flex flex-wrap items-center gap-4 mt-4 border-t border-border pt-3 text-[10px] text-muted-foreground font-semibold">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-warning" />
             <span>PENDING</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
+            <span className="h-2.5 w-2.5 rounded-full bg-info" />
             <span>CONFIRMED</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-success" />
             <span>COMPLETED</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-danger" />
             <span>CANCELLED</span>
           </div>
         </div>

@@ -147,7 +147,7 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
   };
 
   return (
-    <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <Card>
       <CardHeader>
         <CardTitle className="text-md">Setup Timetable Hours</CardTitle>
         <CardDescription className="text-xs">
@@ -159,8 +159,8 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
           <div
             className={`text-xs p-3 rounded-lg border font-medium ${
               message.type === 'success'
-                ? 'bg-teal-50 dark:bg-teal-950/30 text-teal-600 dark:text-teal-400 border-teal-100 dark:border-teal-900/40'
-                : 'bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 border-red-100 dark:border-red-900/40'
+                ? 'bg-success-light text-success border-success'
+                : 'bg-secondary-light text-danger border-danger'
             }`}
           >
             {message.text}
@@ -171,7 +171,7 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
           {DAYS_OF_WEEK.map((day) => {
             const dayData = daysState[day.value];
             return (
-              <div key={day.value} className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-850 pb-4 last:border-0 last:pb-0">
+              <div key={day.value} className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-4 last:border-0 last:pb-0">
                 {/* Checkbox day */}
                 <div className="flex items-center gap-2.5 sm:mt-2.5 min-w-[120px]">
                   <input
@@ -179,9 +179,9 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
                     id={`day-${day.value}`}
                     checked={dayData.enabled}
                     onChange={() => handleDayToggle(day.value)}
-                    className="h-4 w-4 rounded-sm border-slate-350 text-primary focus:ring-primary cursor-pointer"
+                    className="h-4 w-4 rounded-sm border-border accent-primary focus:ring-primary cursor-pointer"
                   />
-                  <Label htmlFor={`day-${day.value}`} className="text-sm font-bold text-slate-800 dark:text-slate-100 cursor-pointer">
+                  <Label htmlFor={`day-${day.value}`} className="text-sm font-bold cursor-pointer">
                     {day.label}
                   </Label>
                 </div>
@@ -211,7 +211,7 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
                             variant="ghost"
                             size="icon"
                             onClick={() => removeSlot(day.value, index)}
-                            className="h-7 w-7 text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                            className="h-7 w-7 text-danger hover:bg-secondary-light"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -222,7 +222,7 @@ export default function DoctorAvailabilitySettings({ initialAvailabilities }: Do
                       variant="outline"
                       size="sm"
                       onClick={() => addSlot(day.value)}
-                      className="h-7 px-2.5 text-[10px] flex items-center gap-1 mt-1 border-slate-200/60 dark:border-slate-800"
+                      className="h-7 px-2.5 text-[10px] flex items-center gap-1 mt-1"
                     >
                       <Plus className="h-3 w-3" /> Add Slot Shift
                     </Button>

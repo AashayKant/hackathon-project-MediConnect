@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { updateAppointmentStatus } from '@/server/doctor';
-import { User, Clock, AlertTriangle, Check, X, FileText, CheckCircle2, Heart } from 'lucide-react';
+import { User, Clock, AlertTriangle, Check, X, FileText, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 
 interface PatientData {
@@ -59,33 +59,33 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
     <div className="space-y-4">
       {appointments.length > 0 ? (
         appointments.map((appt) => (
-          <Card key={appt.id} className="overflow-hidden hover:border-slate-350 dark:hover:border-slate-750 transition-all duration-300">
+          <Card key={appt.id} className="overflow-hidden transition-all duration-300">
             <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
               {/* Left Column: Patient & Slot Details */}
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-primary dark:bg-primary dark:text-white">
                     <User className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-850 dark:text-slate-50">{appt.patient.name}</h3>
+                    <h3 className="text-sm font-bold text-foreground dark:text-white">{appt.patient.name}</h3>
                     <p className="text-[10px] text-muted-foreground">
                       {calculateAge(appt.patient.dob)} • {appt.patient.gender || 'N/A'} • {appt.patient.phone || 'No phone'}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-650 dark:text-slate-400">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <div className="flex items-center gap-2 text-xs text-slate dark:text-mist">
+                  <Clock className="h-3.5 w-3.5 text-mist" />
                   <span>
                     Scheduled: <strong>{new Date(appt.dateTime).toLocaleDateString()} @ {appt.slot}</strong>
                   </span>
                 </div>
 
                 {appt.symptoms && (
-                  <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-lg border border-slate-100 dark:border-slate-850/60 text-xs">
-                    <span className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 block mb-1">Patient Symptoms</span>
-                    <p className="text-slate-700 dark:text-slate-300 italic">&ldquo;{appt.symptoms}&rdquo;</p>
+                  <div className="bg-cloud dark:bg-ink p-3 rounded-lg border border-border text-xs">
+                    <span className="font-bold text-[10px] uppercase text-slate dark:text-mist block mb-1">Patient Symptoms</span>
+                    <p className="text-foreground dark:text-white italic">&ldquo;{appt.symptoms}&rdquo;</p>
                   </div>
                 )}
               </div>
@@ -96,10 +96,10 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
                   <div
                     className={`p-3 rounded-lg border flex flex-col gap-1.5 ${
                       appt.triageColor === 'red'
-                        ? 'bg-red-50/50 dark:bg-red-950/20 text-red-700 dark:text-red-400 border-red-100 dark:border-red-900/40'
+                        ? 'bg-secondary-light text-danger border-danger'
                         : appt.triageColor === 'yellow'
-                        ? 'bg-yellow-50/50 dark:bg-yellow-950/20 text-yellow-750 dark:text-yellow-400 border-yellow-100 dark:border-yellow-900/40'
-                        : 'bg-green-50/50 dark:bg-green-950/20 text-green-700 dark:text-green-400 border-green-100 dark:border-green-900/40'
+                        ? 'bg-accent-light text-accent-foreground border-accent'
+                        : 'bg-success-light text-success border-success'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs">
@@ -119,7 +119,7 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
                       size="sm"
                       onClick={() => handleStatusChange(appt.id, 'CONFIRMED')}
                       disabled={updatingId === appt.id}
-                      className="bg-teal-600 hover:bg-teal-700 text-white flex-1 text-xs"
+                      className="bg-success hover:bg-success/90 text-white flex-1 text-xs"
                     >
                       <Check className="h-3.5 w-3.5 mr-1" /> Confirm
                     </Button>
@@ -128,7 +128,7 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
                       variant="outline"
                       onClick={() => handleStatusChange(appt.id, 'CANCELLED')}
                       disabled={updatingId === appt.id}
-                      className="text-rose-600 border-rose-200 hover:bg-rose-50 flex-1 text-xs"
+                      className="text-danger border-danger hover:bg-secondary-light flex-1 text-xs"
                     >
                       <X className="h-3.5 w-3.5 mr-1" /> Decline
                     </Button>
@@ -150,7 +150,7 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
                       variant="outline"
                       onClick={() => handleStatusChange(appt.id, 'CANCELLED')}
                       disabled={updatingId === appt.id}
-                      className="text-rose-600 border-rose-200 hover:bg-rose-50 w-full text-xs"
+                      className="text-danger border-danger hover:bg-secondary-light w-full text-xs"
                     >
                       Cancel Booking
                     </Button>
@@ -159,8 +159,8 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
 
                 {appt.status === 'COMPLETED' && (
                   <div className="flex flex-col items-center gap-1">
-                    <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                      <Check className="h-3 w-3 text-teal-600" /> Completed
+                    <span className="px-3 py-1 rounded-full bg-success-light text-success text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                      <Check className="h-3 w-3 text-success" /> Completed
                     </span>
                     <Link href={`/dashboard/doctor/digitizer?patientId=${appt.patient.id}&appointmentId=${appt.id}`} className="mt-1">
                       <Button variant="link" size="sm" className="h-auto p-0 text-[10px] flex items-center gap-1">
@@ -172,7 +172,7 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
                 )}
 
                 {appt.status === 'CANCELLED' && (
-                  <span className="px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="px-3 py-1 rounded-full bg-secondary-light text-danger text-[10px] font-bold uppercase tracking-wider">
                     Cancelled
                   </span>
                 )}
@@ -181,7 +181,7 @@ export default function DoctorAppointmentList({ appointments }: DoctorAppointmen
           </Card>
         ))
       ) : (
-        <Card className="p-8 text-center bg-slate-50/50 border-dashed border-2 border-slate-200/60 dark:border-slate-850/60">
+        <Card className="p-8 text-center bg-card border-dashed border-2 border-border">
           <p className="text-xs text-muted-foreground">No appointments scheduled for this section.</p>
         </Card>
       )}

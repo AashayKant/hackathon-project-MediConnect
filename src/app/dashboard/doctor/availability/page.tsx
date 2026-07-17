@@ -26,7 +26,7 @@ export default async function DoctorAvailabilityPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Availability Manager</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Availability Manager</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Toggle active days and define consultation hours.</p>
       </div>
       <DoctorAvailabilitySettings initialAvailabilities={availabilities} />

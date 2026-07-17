@@ -94,7 +94,7 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
   };
 
   return (
-    <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <Card className="bg-white">
       <CardHeader>
         <CardTitle className="text-lg">Edit Hospital Organization Profile</CardTitle>
         <CardDescription className="text-xs">
@@ -106,8 +106,8 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
           <div
             className={`text-xs p-3 rounded-lg border mb-4 font-medium ${
               message.type === 'success'
-                ? 'bg-teal-50 dark:bg-teal-950/30 text-teal-600 dark:text-teal-400 border-teal-100 dark:border-teal-900/40'
-                : 'bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 border-red-100 dark:border-red-900/40'
+                ? 'bg-success-light text-success border-success'
+                : 'bg-secondary-light text-danger border-danger'
             }`}
           >
             {message.text}
@@ -147,8 +147,8 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
           </div>
 
           {/* Department Selection */}
-          <div className="border-t border-slate-100 dark:border-slate-800/80 pt-4">
-            <Label className="text-slate-800 dark:text-slate-200">Clinical Departments</Label>
+          <div className="border-t border-border pt-4">
+            <Label>Clinical Departments</Label>
             <p className="text-[10px] text-muted-foreground mb-3">Select the active departments operating in your facility.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {AVAILABLE_DEPARTMENTS.map((dept) => {
@@ -160,11 +160,11 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
                     onClick={() => handleDeptToggle(dept)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left text-xs transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-primary bg-primary/5 text-primary font-bold shadow-2xs'
-                        : 'border-slate-200/60 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-650 dark:text-slate-400'
+                        ? 'border-primary bg-primary-light text-primary font-bold shadow-2xs'
+                        : 'border-border hover:bg-cloud text-slate'
                     }`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-primary' : 'bg-mist'}`} />
                     <span>{dept}</span>
                   </button>
                 );
@@ -173,8 +173,8 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
           </div>
 
           {/* Facilities Selection */}
-          <div className="border-t border-slate-100 dark:border-slate-800/80 pt-4">
-            <Label className="text-slate-800 dark:text-slate-200">Available Facilities & Services</Label>
+          <div className="border-t border-border pt-4">
+            <Label>Available Facilities & Services</Label>
             <p className="text-[10px] text-muted-foreground mb-3">Check the emergency, diagnostic, and logistics facilities offered.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {AVAILABLE_FACILITIES.map((fac) => {
@@ -186,11 +186,11 @@ export default function AdminProfileForm({ hospital }: AdminProfileFormProps) {
                     onClick={() => handleFacilityToggle(fac)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-left text-xs transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-secondary bg-secondary/5 text-secondary font-bold shadow-2xs'
-                        : 'border-slate-200/60 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-650 dark:text-slate-400'
+                        ? 'border-secondary bg-secondary-light text-secondary font-bold shadow-2xs'
+                        : 'border-border hover:bg-cloud text-slate'
                     }`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-secondary' : 'bg-slate-300 dark:bg-slate-700'}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-secondary' : 'bg-mist'}`} />
                     <span>{fac}</span>
                   </button>
                 );

@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import DoctorAppointmentList from '@/components/features/DoctorAppointmentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Stethoscope, Calendar, CheckCircle2, Star, Clock } from 'lucide-react';
@@ -89,9 +89,9 @@ export default async function DoctorDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Greeting Banner */}
-      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 dark:from-primary/20 dark:to-secondary/20 p-6 rounded-xl border border-slate-200/50 dark:border-slate-800/50 flex flex-col justify-center">
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">Good Day, {doctorProfile.name}!</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
+      <div className="bg-primary-dark p-6 rounded-lg border border-primary flex flex-col justify-center shadow-md">
+        <h2 className="text-xl font-bold text-white">Good Day, {doctorProfile.name}!</h2>
+        <p className="text-xs text-mist mt-0.5">
           Here is your clinical dashboard. You have {todayAppointments.filter((a) => a.status !== 'CANCELLED').length} consultations scheduled for today.
         </p>
       </div>
@@ -100,48 +100,48 @@ export default async function DoctorDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-light text-primary">
               <Calendar className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Total Bookings</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{totalBookings}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{totalBookings}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-info/10 text-info">
               <Clock className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Pending Approvals</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{pendingCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{pendingCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success-light text-success">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Visited Patients</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{completedCount}</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{completedCount}</h3>
             </div>
           </div>
         </Card>
 
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-light text-accent">
               <Star className="h-5 w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-medium leading-none">Patient Rating</p>
-              <h3 className="text-xl font-bold mt-1 text-slate-850 dark:text-slate-50">{averageRating} / 5</h3>
+              <h3 className="text-xl font-bold mt-1 text-foreground">{averageRating} / 5</h3>
             </div>
           </div>
         </Card>
@@ -156,7 +156,7 @@ export default async function DoctorDashboardPage() {
         </TabsList>
 
         <TabsContent value="today" className="space-y-4">
-          <div className="flex items-center gap-1 text-xs text-slate-500 mb-1">
+          <div className="flex items-center gap-1 text-xs text-slate mb-1">
             <Stethoscope className="h-4 w-4 text-primary" />
             <span>Consultations matching today&apos;s calendar date</span>
           </div>
@@ -164,16 +164,16 @@ export default async function DoctorDashboardPage() {
         </TabsContent>
 
         <TabsContent value="active" className="space-y-4">
-          <div className="flex items-center gap-1 text-xs text-slate-500 mb-1">
-            <Clock className="h-4 w-4 text-indigo-500" />
+          <div className="flex items-center gap-1 text-xs text-slate mb-1">
+            <Clock className="h-4 w-4 text-info" />
             <span>All upcoming pending and confirmed appointments</span>
           </div>
           <DoctorAppointmentList appointments={activeAppointments} />
         </TabsContent>
 
         <TabsContent value="completed" className="space-y-4">
-          <div className="flex items-center gap-1 text-xs text-slate-500 mb-1">
-            <CheckCircle2 className="h-4 w-4 text-teal-500" />
+          <div className="flex items-center gap-1 text-xs text-slate mb-1">
+            <CheckCircle2 className="h-4 w-4 text-success" />
             <span>Completed patient consultations</span>
           </div>
           <DoctorAppointmentList appointments={completedAppointments} />

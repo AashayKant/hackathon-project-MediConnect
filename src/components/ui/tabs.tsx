@@ -47,7 +47,7 @@ export function Tabs({
 
 export function TabsList({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('inline-flex h-10 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800/80 p-1 text-slate-500 dark:text-slate-400', className)}>
+    <div className={cn('inline-flex h-10 items-center justify-center rounded-lg bg-primary-light p-1 text-slate', className)}>
       {children}
     </div>
   );
@@ -74,8 +74,8 @@ export function TabsTrigger({
       className={cn(
         'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
         {
-          'bg-background text-slate-800 dark:text-slate-100 shadow-xs': isActive,
-          'hover:text-slate-800/80 dark:hover:text-slate-100/80': !isActive,
+          'bg-white text-primary shadow-xs': isActive,
+          'hover:text-primary': !isActive,
         },
         className
       )}

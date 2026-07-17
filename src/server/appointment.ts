@@ -1,8 +1,9 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
-import { AppointmentStatus } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 
 // Helper to get active patient's profile
@@ -96,9 +97,9 @@ export async function createAppointment(data: {
     revalidatePath('/dashboard/patient');
     revalidatePath('/dashboard/doctor');
     return { success: true, appointmentId: appointment.id };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating appointment:', error);
-    return { error: error.message || 'Failed to book appointment' };
+    return { error: getErrorMessage(error, 'Failed to book appointment') };
   }
 }
 
@@ -178,9 +179,9 @@ export async function fetchAvailableSlots(doctorId: string, dateString: string) 
     const freeSlots = allSlots.filter((slot) => !bookedSlots.includes(slot));
 
     return { slots: freeSlots };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching available slots:', error);
-    return { error: error.message || 'Failed to retrieve availability slots', slots: [] };
+    return { error: getErrorMessage(error, 'Failed to retrieve availability slots'), slots: [] };
   }
 }
 
@@ -192,7 +193,7 @@ export async function toggleFavorite(doctorId?: string, hospitalId?: string) {
       throw new Error('Either doctorId or hospitalId must be provided');
     }
 
-    const whereClause: any = { patientId: patient.id };
+    const whereClause: Prisma.FavoriteWhereInput = { patientId: patient.id };
     if (doctorId) whereClause.doctorId = doctorId;
     if (hospitalId) whereClause.hospitalId = hospitalId;
 
@@ -217,8 +218,8 @@ export async function toggleFavorite(doctorId?: string, hospitalId?: string) {
       revalidatePath('/dashboard/patient/favorites');
       return { success: true, favorited: true };
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error toggling favorite:', error);
-    return { error: error.message || 'Failed to modify favorites' };
+    return { error: getErrorMessage(error, 'Failed to modify favorites') };
   }
 }

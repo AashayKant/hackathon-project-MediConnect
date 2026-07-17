@@ -31,7 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900/40">
+    <div className="min-h-screen bg-cloud dark:bg-primary-dark">
       <Sidebar role="HOSPITAL_ADMIN" userName={adminProfile.name} />
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <Header title={adminProfile.hospital?.name || 'Hospital Admin'} notificationsCount={notificationsCount} />

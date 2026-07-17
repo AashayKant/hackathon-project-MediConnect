@@ -1,6 +1,7 @@
 'use server';
 
 import { db } from '@/lib/db';
+import { getErrorMessage } from '@/lib/errors';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 
@@ -45,9 +46,9 @@ export async function updateDoctorProfile(data: {
 
     revalidatePath('/dashboard/doctor');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating doctor profile:', error);
-    return { error: error.message || 'Failed to update profile' };
+    return { error: getErrorMessage(error, 'Failed to update profile') };
   }
 }
 
@@ -72,9 +73,9 @@ export async function updateAvailability(
 
     revalidatePath('/dashboard/doctor/availability');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating availability:', error);
-    return { error: error.message || 'Failed to update availability schedule' };
+    return { error: getErrorMessage(error, 'Failed to update availability schedule') };
   }
 }
 
@@ -88,8 +89,8 @@ export async function updateAppointmentStatus(appointmentId: string, status: 'CO
     revalidatePath('/dashboard/doctor');
     revalidatePath('/dashboard/patient');
     return { success: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating appointment status:', error);
-    return { error: error.message || 'Failed to update appointment status' };
+    return { error: getErrorMessage(error, 'Failed to update appointment status') };
   }
 }

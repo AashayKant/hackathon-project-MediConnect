@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { dashboardPathForRole } from '@/lib/routes';
 import { redirect } from 'next/navigation';
 
 export default async function DashboardPage() {
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
   const role = user.user_metadata?.role;
 
   if (role) {
-    redirect(`/dashboard/${role.toLowerCase()}`);
+    redirect(dashboardPathForRole(role));
   } else {
     redirect('/auth/register-role');
   }

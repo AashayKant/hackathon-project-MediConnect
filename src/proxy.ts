@@ -1,39 +1,48 @@
 import { createServerClient } from '@supabase/ssr';
+import { dashboardPathForRole } from '@/lib/routes';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function middleware(request: NextRequest) {
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({
     request: {
       headers: request.headers,
     },
   });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({
-            request,
-          });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
-        },
-      },
+  const url = request.nextUrl.clone();
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    if (url.pathname.startsWith('/dashboard')) {
+      url.pathname = '/auth/login';
+      return NextResponse.redirect(url);
     }
-  );
+
+    return response;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({
+          request,
+        });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options)
+        );
+      },
+    },
+  });
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const url = request.nextUrl.clone();
 
   // Protect /dashboard routes
   if (url.pathname.startsWith('/dashboard')) {
@@ -52,23 +61,23 @@ export async function middleware(request: NextRequest) {
 
     // Direct /dashboard root to the respective sub-dashboard
     if (url.pathname === '/dashboard') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     // Role-based path checks
     if (url.pathname.startsWith('/dashboard/patient') && role !== 'PATIENT') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     if (url.pathname.startsWith('/dashboard/doctor') && role !== 'DOCTOR') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
 
     if (url.pathname.startsWith('/dashboard/admin') && role !== 'HOSPITAL_ADMIN') {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
       return NextResponse.redirect(url);
     }
   }
@@ -77,7 +86,7 @@ export async function middleware(request: NextRequest) {
   if (url.pathname.startsWith('/auth') && user && url.pathname !== '/auth/register-role') {
     const role = user.user_metadata?.role;
     if (role) {
-      url.pathname = `/dashboard/${role.toLowerCase()}`;
+      url.pathname = dashboardPathForRole(role);
     } else {
       url.pathname = '/auth/register-role';
     }

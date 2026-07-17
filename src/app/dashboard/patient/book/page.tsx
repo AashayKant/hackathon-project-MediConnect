@@ -42,7 +42,7 @@ export default async function BookAppointmentPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Book Consultation</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Book Consultation</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Discover medical centers, doctors, and secure a consultation slot.</p>
       </div>
       <PatientBookingSystem

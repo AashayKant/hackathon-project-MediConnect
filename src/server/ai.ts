@@ -1,8 +1,7 @@
 'use server';
 
 import { analyzeSymptoms } from '@/lib/ai';
-import { db } from '@/lib/db';
-import { createClient } from '@/lib/supabase/server';
+import { getErrorMessage } from '@/lib/errors';
 
 export async function runSymptomAnalysis(symptoms: string) {
   try {
@@ -12,8 +11,8 @@ export async function runSymptomAnalysis(symptoms: string) {
 
     const triage = await analyzeSymptoms(symptoms);
     return { success: true, data: triage };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error running symptom analysis:', error);
-    return { error: error.message || 'AI analysis failed' };
+    return { error: getErrorMessage(error, 'AI analysis failed') };
   }
 }

@@ -26,7 +26,7 @@ export default async function PatientLockerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 font-sans">Digital Health Locker</h2>
+        <h2 className="text-xl font-bold text-foreground dark:text-white font-sans">Digital Health Locker</h2>
         <p className="text-xs text-muted-foreground mt-0.5 font-sans">
           Store prescriptions, reports, scans, and billing invoices securely.
         </p>

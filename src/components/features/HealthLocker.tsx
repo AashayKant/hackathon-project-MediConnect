@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { uploadMedicalFile, deleteMedicalRecord } from '@/server/records';
-import { FileText, Upload, Trash2, Calendar, HardDrive, Pill, Check, Loader2 } from 'lucide-react';
+import { FileText, Upload, Trash2, Calendar, HardDrive, Pill, Loader2 } from 'lucide-react';
 import { RecordType } from '@prisma/client';
 
 interface MedicalRecordData {
@@ -21,6 +21,20 @@ interface MedicalRecordData {
 
 interface HealthLockerProps {
   records: MedicalRecordData[];
+}
+
+interface DigitizedMedication {
+  name?: string;
+  dosage?: string;
+  frequency?: string;
+  duration?: string;
+}
+
+interface DigitizedPrescription {
+  diagnosis?: string;
+  instructions?: string;
+  doctorNotes?: string;
+  medications?: DigitizedMedication[];
 }
 
 export default function HealthLocker({ records }: HealthLockerProps) {
@@ -80,37 +94,37 @@ export default function HealthLocker({ records }: HealthLockerProps) {
   // Helper to parse digitized JSON text from Doctor OCR
   const renderDigitizedPrescription = (jsonStr: string) => {
     try {
-      const data = JSON.parse(jsonStr);
+      const data = JSON.parse(jsonStr) as DigitizedPrescription;
       return (
-        <div className="mt-3 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="grid grid-cols-2 gap-2 border-b border-slate-200/50 dark:border-slate-800 pb-2">
+        <div className="mt-3 p-4 bg-cloud dark:bg-ink border border-border rounded-lg text-xs space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="grid grid-cols-2 gap-2 border-b border-border pb-2">
             <div>
-              <span className="text-[10px] text-slate-450 uppercase font-bold">Diagnosis</span>
-              <p className="font-bold text-slate-805 dark:text-slate-200">{data.diagnosis || 'General'}</p>
+              <span className="text-[10px] text-slate dark:text-mist uppercase font-bold">Diagnosis</span>
+              <p className="font-bold text-foreground dark:text-white">{data.diagnosis || 'General'}</p>
             </div>
             <div>
-              <span className="text-[10px] text-slate-450 uppercase font-bold">Instructions</span>
-              <p className="text-slate-700 dark:text-slate-350">{data.instructions || 'N/A'}</p>
+              <span className="text-[10px] text-slate dark:text-mist uppercase font-bold">Instructions</span>
+              <p className="text-slate dark:text-mist">{data.instructions || 'N/A'}</p>
             </div>
           </div>
           <div>
-            <span className="text-[10px] text-slate-450 uppercase font-bold block mb-1">Medications</span>
+            <span className="text-[10px] text-slate dark:text-mist uppercase font-bold block mb-1">Medications</span>
             <div className="space-y-1.5">
-              {data.medications?.map((med: any, idx: number) => (
-                <div key={idx} className="flex justify-between items-center bg-white dark:bg-slate-950 p-2 rounded-md border border-slate-100 dark:border-slate-850/50">
+              {data.medications?.map((med, idx) => (
+                <div key={idx} className="flex justify-between items-center bg-card p-2 rounded-md border border-border">
                   <div className="flex items-center gap-1.5">
                     <Pill className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span className="font-semibold text-slate-800 dark:text-slate-150">{med.name}</span>
+                    <span className="font-semibold text-foreground dark:text-white">{med.name}</span>
                   </div>
-                  <span className="text-[10px] text-slate-550 dark:text-slate-400">
-                    {med.dosage} • {med.frequency} • {med.duration}
+                  <span className="text-[10px] text-slate dark:text-mist">
+                    {med.dosage} - {med.frequency} - {med.duration}
                   </span>
                 </div>
               ))}
             </div>
           </div>
           {data.doctorNotes && (
-            <div className="border-t border-slate-200/50 dark:border-slate-850 pt-2 text-[10px] text-muted-foreground italic">
+            <div className="border-t border-border pt-2 text-[10px] text-muted-foreground italic">
               Warnings: {data.doctorNotes}
             </div>
           )}
@@ -124,7 +138,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       {/* Left Column: Register New Document Card */}
-      <Card className="border-slate-200/60 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+      <Card>
         <CardHeader>
           <CardTitle className="text-md">Register Document</CardTitle>
           <CardDescription className="text-xs">
@@ -136,8 +150,8 @@ export default function HealthLocker({ records }: HealthLockerProps) {
             <div
               className={`text-xs p-3 rounded-lg border mb-4 font-medium ${
                 message.type === 'success'
-                  ? 'bg-teal-50 dark:bg-teal-950/30 text-teal-650 dark:text-teal-400 border-teal-150'
-                  : 'bg-red-50 dark:bg-red-950/30 text-red-650 dark:text-red-400 border-red-150'
+                  ? 'bg-success-light text-success border-success'
+                  : 'bg-secondary-light text-danger border-danger'
               }`}
             >
               {message.text}
@@ -194,7 +208,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
               </div>
             )}
 
-            <Button type="submit" className="w-full flex items-center justify-center gap-1.5 bg-primary" disabled={loading}>
+            <Button type="submit" className="w-full flex items-center justify-center gap-1.5" disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -214,7 +228,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
       {/* Right Column: Files Grid tabs list */}
       <div className="lg:col-span-2 space-y-4">
         {/* Navigation Tabs */}
-        <div className="flex h-10 items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-slate-500 w-fit">
+        <div className="flex h-10 items-center bg-primary-light dark:bg-ink p-1 rounded-lg text-slate dark:text-mist w-fit">
           <button
             onClick={() => {
               setActiveTab(RecordType.PRESCRIPTION);
@@ -222,8 +236,8 @@ export default function HealthLocker({ records }: HealthLockerProps) {
             }}
             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               activeTab === RecordType.PRESCRIPTION
-                ? 'bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-105 shadow-xs'
-                : 'hover:text-slate-700'
+                ? 'bg-white dark:bg-primary text-foreground dark:text-white shadow-xs'
+                : 'hover:text-primary dark:hover:text-white'
             }`}
           >
             Prescriptions
@@ -235,8 +249,8 @@ export default function HealthLocker({ records }: HealthLockerProps) {
             }}
             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               activeTab === RecordType.REPORT
-                ? 'bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-105 shadow-xs'
-                : 'hover:text-slate-700'
+                ? 'bg-white dark:bg-primary text-foreground dark:text-white shadow-xs'
+                : 'hover:text-primary dark:hover:text-white'
             }`}
           >
             Reports & Scans
@@ -248,8 +262,8 @@ export default function HealthLocker({ records }: HealthLockerProps) {
             }}
             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               activeTab === RecordType.BILL
-                ? 'bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-105 shadow-xs'
-                : 'hover:text-slate-700'
+                ? 'bg-white dark:bg-primary text-foreground dark:text-white shadow-xs'
+                : 'hover:text-primary dark:hover:text-white'
             }`}
           >
             Bills & Receipts
@@ -269,11 +283,11 @@ export default function HealthLocker({ records }: HealthLockerProps) {
                     <div className="space-y-2">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-650">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-light text-primary dark:bg-primary dark:text-white">
                             <FileText className="h-4.5 w-4.5" />
                           </div>
                           <div>
-                            <h3 className="text-xs font-bold text-slate-850 dark:text-slate-50 line-clamp-1 max-w-[140px]">
+                            <h3 className="text-xs font-bold text-foreground dark:text-white line-clamp-1 max-w-[140px]">
                               {rec.fileName}
                             </h3>
                             <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground mt-0.5 font-medium">
@@ -288,7 +302,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
                           size="icon"
                           onClick={() => handleDelete(rec.id)}
                           disabled={deletingId === rec.id}
-                          className="h-8 w-8 text-rose-500 hover:bg-rose-50 rounded-full shrink-0"
+                          className="h-8 w-8 text-danger hover:bg-secondary-light rounded-full shrink-0"
                         >
                           {deletingId === rec.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -304,7 +318,7 @@ export default function HealthLocker({ records }: HealthLockerProps) {
                             variant="outline"
                             size="sm"
                             onClick={() => setExpandedPrescriptionId(isExpanded ? null : rec.id)}
-                            className="w-full h-7 text-[10px] flex items-center justify-center gap-1 border-teal-200 bg-teal-500/5 text-primary hover:bg-teal-500/10 font-bold"
+                            className="w-full h-7 text-[10px] flex items-center justify-center gap-1 border-primary bg-primary-light text-primary hover:bg-primary-light font-bold"
                           >
                             <span>{isExpanded ? 'Hide Digital Info' : 'Show Digital Prescription'}</span>
                           </Button>
@@ -319,9 +333,9 @@ export default function HealthLocker({ records }: HealthLockerProps) {
             })}
           </div>
         ) : (
-          <Card className="p-12 text-center bg-slate-50/50 dark:bg-slate-900/15 border-dashed border-2 border-slate-200/60 flex flex-col items-center justify-center max-w-md mx-auto">
-            <HardDrive className="h-10 w-10 text-slate-400 mb-3" />
-            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-350">Locker is Empty</h3>
+          <Card className="p-12 text-center bg-card border-dashed border-2 border-border flex flex-col items-center justify-center max-w-md mx-auto">
+            <HardDrive className="h-10 w-10 text-mist mb-3" />
+            <h3 className="text-sm font-semibold text-foreground dark:text-white">Locker is Empty</h3>
             <p className="text-xs text-muted-foreground mt-1.5 max-w-xs leading-relaxed">
               No files registered in this category. Register document on the left to secure it in your profile locker.
             </p>
